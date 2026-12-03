@@ -31,7 +31,10 @@ fi
 if [ -n "${SECOND_ADMIN_USERNAME:-}" ] && [ -n "${SECOND_ADMIN_EMAIL:-}" ] && [ -n "${SECOND_ADMIN_PASSWORD:-}" ]; then
     echo "==> Creating the permanent administrator ${SECOND_ADMIN_USERNAME}"
     python manage.py create_administrator "${SECOND_ADMIN_USERNAME}" \
-        "${SECOND_ADMIN_EMAIL}" || echo "    (administrator already present)"
+        "${SECOND_ADMIN_EMAIL}" \
+        --first-name "${SECOND_ADMIN_FIRST_NAME:-Primary}" \
+        --last-name "${SECOND_ADMIN_LAST_NAME:-Administrator}" \
+        || echo "    (administrator already present)"
 fi
 
 if [ "${DISABLE_DEFAULT_ADMIN:-0}" = "1" ]; then

@@ -32,10 +32,12 @@ class Command(BaseCommand):
     help = "Create an administrator account from arguments or environment variables."
 
     def add_arguments(self, parser) -> None:
-        """Accept the identity, an optional password and a currency."""
+        """Accept the identity, an optional password, a name and a currency."""
         parser.add_argument("username", nargs="?", default=None)
         parser.add_argument("email", nargs="?", default=None)
         parser.add_argument("--password", default=None)
+        parser.add_argument("--first-name", default=None)
+        parser.add_argument("--last-name", default=None)
         parser.add_argument(
             "--currency",
             default=Currency.GBP,
@@ -48,6 +50,16 @@ class Command(BaseCommand):
         username = options["username"] or os.environ.get("SECOND_ADMIN_USERNAME", "")
         email = options["email"] or os.environ.get("SECOND_ADMIN_EMAIL", "")
         password = options["password"] or os.environ.get("SECOND_ADMIN_PASSWORD", "")
+        first_name = (
+            options["first_name"]
+            or os.environ.get("SECOND_ADMIN_FIRST_NAME", "")
+            or "Primary"
+        )
+        last_name = (
+            options["last_name"]
+            or os.environ.get("SECOND_ADMIN_LAST_NAME", "")
+            or "Administrator"
+        )
 
         if not username or not email:
             raise CommandError(
@@ -69,8 +81,8 @@ class Command(BaseCommand):
             is_staff=True,
             is_superuser=True,
             is_active=True,
-            first_name="Primary",
-            last_name="Administrator",
+            first_name=first_name,
+            last_name=last_name,
         )
         user.initial_currency = options["currency"]
         user.set_password(password)
