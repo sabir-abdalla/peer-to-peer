@@ -245,6 +245,7 @@ specification-compliant system with no manual steps.
 | XSS | Autoescaping everywhere, no `|safe`/`mark_safe` on user data, and a strict Content-Security-Policy (`script-src 'self'`, no inline scripts) |
 | SQL injection | Django ORM only — no raw SQL, no string-built queries |
 | Clickjacking | `X-Frame-Options: DENY` plus `frame-ancestors 'none'` in the CSP |
+| Seeded administrator | `admin1/admin1` exists after a fresh `migrate`, as the brief requires; a public deployment replaces that password with `ADMIN_PASSWORD` (see `start.sh`) |
 | Session hardening | HttpOnly session cookie, rotating session key on login, eight-hour lifetime |
 | Defence in depth | `nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Permitted-Cross-Domain-Policies: none` |
 
