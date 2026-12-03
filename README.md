@@ -8,13 +8,6 @@ happens to their account. Administrators can see every account and every
 transaction and can create further administrators. Currency conversion is
 provided by a separate REST resource with hard-coded rates.
 
-**Live demo:** <https://peer-to-peer-k9lp.onrender.com/webapps2026/> — the free
-hosting tier sleeps after 15 minutes of inactivity, so the first request can
-take about half a minute.
-
-The service is mounted at the context path **`/webapps2026`** — one setting,
-`CONTEXT_PATH` in `webapps2024/settings.py`, drives every URL, including the
-static files and the REST service.
 
 All money is pretend: no bank account, card or payment network is ever contacted.
 
@@ -56,11 +49,6 @@ only, while Django needs a Python process — so GitHub stores the code and the
 host runs it. Full instructions, including Railway, Fly.io and PythonAnywhere,
 are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-```bash
-# what the host runs:
-bash build.sh     # pip install + collectstatic
-bash start.sh     # migrate + seed demo data + gunicorn
-```
 
 ### Accounts
 
@@ -184,38 +172,8 @@ is down. Full details are in `docs/REST_API.md`.
 
 ---
 
-## 4. Project layout
 
-```
-webapps2024/                    the Django project (its Python package name)
-├── manage.py
-├── webapps.db                  SQLite database (created by migrate)
-├── requirements.txt
-├── docs/
-│   ├── REST_API.md             REST resource documentation
-│   └── screenshots/            the pages captured from the running application
-├── scripts/
-│   └── make_dev_certificate.py self-signed certificate for local HTTPS
-├── templates/                  base layout, auth pages, payment pages, admin pages, errors
-├── static/                     app.css, app.js, vendored Bootstrap 5.3
-├── webapps2024/                settings, root URLConf, WSGI/ASGI, security middleware,
-│   │                           money helpers, error views
-│   └── management/commands/runhttps.py
-├── register/                   User, Account, registration/login/logout, admin decorator
-├── payapp/                     Transaction, PaymentRequest, Notification, views, services
-└── restapi/                    rates, conversion views, HTTP client
-```
-
-The public URLs live below the `/webapps2026` context path; the inner package is
-still called `webapps2024`, which is why that directory name appears above.
-
-Every application follows the Django MTV split the brief asks for: models in
-`models.py`, presentation in `templates/`, business logic in `views.py` (with the
-money movement isolated in `payapp/services.py`), routing in `urls.py`.
-
----
-
-## 5. Data model
+## 3. Data model
 
 * **User** — custom Django user; `email` is unique and is the identifier used to
   address payments; `is_staff` marks administrators.
@@ -234,7 +192,7 @@ specification-compliant system with no manual steps.
 
 ---
 
-## 6. Security
+## 4. Security
 
 | Concern | How it is addressed |
 |---|---|
@@ -255,33 +213,4 @@ automated tests do not redirect to a TLS port that is not listening.
 
 ---
 
-## 7. Tests
-
-```bash
-python manage.py test
-```
-
-104 tests cover the models, the payment services (atomicity, locking, exact
-money arithmetic, cross-currency settlement, insufficient funds), both forms and
-every view, access control, the administrator pages, the REST resource, the
-conversion client and the security headers.
-
-```bash
-python manage.py check --deploy   # deployment checks (HTTPS posture: run with WEBAPPS_HTTPS=1)
-```
-
----
-
-## 8. Configuration
-
-All optional, read from the environment:
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | development key | signing key |
-| `DJANGO_DEBUG` | `1` | debug mode |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,testserver,[::1]` | permitted hosts |
-| `WEBAPPS_HTTPS` | `0` | enable the HTTPS-only posture |
-| `CONVERSION_SERVICE_URL` | `http://127.0.0.1:8000/webapps2026` | base URL of the conversion service |
-| `CONVERSION_SERVICE_TIMEOUT` | `3` | seconds before falling back to local rates |
 
