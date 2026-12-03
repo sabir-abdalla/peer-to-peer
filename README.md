@@ -43,6 +43,8 @@ local demonstration certificate.
 
 ### Deploying it
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sabir-abdalla/peer-to-peer)
+
 The repository is ready to deploy: `render.yaml` (one-click Render blueprint),
 `build.sh`/`start.sh`, a `Procfile`, WhiteNoise for static files and gunicorn as
 the server. GitHub Pages cannot host this application — it serves static files
