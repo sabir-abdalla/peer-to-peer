@@ -13,8 +13,9 @@ GitHub repository  ──push──►  Python host (builds + runs Django)  ─�
 ```
 
 Every platform below deploys automatically from the GitHub repository: push to
-`main` and it rebuilds. GitHub Actions (`.github/workflows/ci.yml`) runs the
-test suite on every push as well.
+`main` and it rebuilds. The ready-made GitHub Actions workflow in `docs/ci-workflow.yml` runs the
+test suite on every push; copy it to `.github/workflows/ci.yml` in the GitHub
+web editor (the command line needs a token with the `workflow` scope).
 
 ## What the repository already contains
 
@@ -25,7 +26,7 @@ test suite on every push as well.
 | `start.sh` | `migrate` + seed demo data + `gunicorn` |
 | `render.yaml` | Render blueprint (web service, HTTPS, generated secret key) |
 | `.env.example` | every environment variable, with comments |
-| `.github/workflows/ci.yml` | runs `check` and the 120 tests on each push |
+| `docs/ci-workflow.yml` | ready-made GitHub Actions workflow (tests on every push) |
 
 Settings read the platform's public URL (`RENDER_EXTERNAL_URL` or
 `PUBLIC_BASE_URL`) and automatically add it to `ALLOWED_HOSTS`,
