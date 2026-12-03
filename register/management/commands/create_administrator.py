@@ -70,8 +70,38 @@ class Command(BaseCommand):
             raise CommandError("Set a password of at least 8 characters.")
 
         user_model = get_user_model()
-        if user_model.objects.filter(username=username).exists():
-            raise CommandError(f"The username {username!r} is already taken.")
+        existing = user_model.objects.filter(username=username).first()
+
+        if existing is not None:
+            # Re-running at start-up keeps the account in step with the
+            # environment.  A normal account that happens to share the
+            # username is never promoted: the platform only manages accounts
+            # it created itself (staff accounts with the same e-mail).
+            if not existing.is_staff or existing.email.lower() != email.lower():
+                raise CommandError(
+                    f"The username {username!r} is already used by another account."
+                )
+            existing.set_password(password)
+            existing.is_active = True
+            existing.is_superuser = True
+            existing.first_name = first_name
+            existing.last_name = last_name
+            existing.save(
+                update_fields=[
+                    "password",
+                    "is_active",
+                    "is_superuser",
+                    "first_name",
+                    "last_name",
+                ]
+            )
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Administrator {existing.username} updated from the environment."
+                )
+            )
+            return
+
         if user_model.objects.filter(email__iexact=email).exists():
             raise CommandError(f"The email {email!r} is already registered.")
 
