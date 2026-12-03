@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}User accounts &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{% include "payapp/_admin_nav.html" %}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">User accounts</h1>
+    <p class="pp-muted mb-0">Every registered user, their currency, balance and role.</p>
+  </div>
+  <p class="pp-pill mb-0">{{ accounts|length }} account{{ accounts|length|pluralize }}</p>
+</div>
+
+{# Searching is a normal GET request so the result can be bookmarked or refreshed. #}
+<form class="row g-2 align-items-end mb-4" method="get" action="{% url 'payapp:admin_users' %}">
+  <div class="col-sm-7 col-lg-5">
+    <label class="form-label" for="pp-admin-user-search">Search accounts</label>
+    <input class="form-control" id="pp-admin-user-search" type="search" name="q" value="{{ query|default:'' }}" placeholder="ada@example.com or ada">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>
+  {% if query %}
+    <div class="col-auto">
+      <a class="btn btn-link" href="{% url 'payapp:admin_users' %}">Clear search</a>
+    </div>
+  {% endif %}
+</form>
+
+<section class="pp-card">
+  {% if accounts %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pp-table">
+        <caption class="visually-hidden">All user accounts with their balance and role</caption>
+        <thead>
+          <tr>
+            <th scope="col">Username</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Currency</th>
+            <th scope="col" class="text-end">Balance</th>
+            <th scope="col">Role</th>
+            <th scope="col">Opened</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in accounts %}
+            <tr>
+              <td>{{ account.user.username }}</td>
+              <td>
+                <span class="pp-party">{{ account.user.full_name }}</span>
+              </td>
+              <td>
+                <a href="mailto:{{ account.user.email }}">{{ account.user.email }}</a>
+              </td>
+              <td><span class="pp-cur">{{ account.currency }}</span></td>
+              <td class="text-end pp-money">
+                <span class="pp-amount">{{ account.balance|money:account.currency }}</span>
+              </td>
+              <td>
+                {% if account.user.is_staff %}
+                  <span class="badge text-bg-primary">Administrator</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">User</span>
+                {% endif %}
+              </td>
+              <td class="pp-col-date">{{ account.created_at|date:"j M Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif query %}
+    <div class="pp-empty">
+      <span class="pp-empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="6"></circle>
+          <path d="M20 20l-4.5-4.5"></path>
+        </svg>
+      </span>
+      <p class="pp-empty-title">No accounts match &ldquo;{{ query }}&rdquo;</p>
+      <p class="pp-empty-text">Try part of a username, a name or an email address.</p>
+      <a class="btn btn-outline-primary" href="{% url 'payapp:admin_users' %}">Clear search</a>
+    </div>
+  {% else %}
+    <div class="pp-empty">
+      <span class="pp-empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="3.5"></circle>
+          <path d="M5 20a7 7 0 0 1 14 0"></path>
+        </svg>
+      </span>
+      <p class="pp-empty-title">No accounts yet</p>
+      <p class="pp-empty-text">Registered users appear here automatically. If you need another administrator, you can create one.</p>
+      <a class="btn btn-outline-primary" href="{% url 'payapp:admin_register' %}">Register an administrator</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

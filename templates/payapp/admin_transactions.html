@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}All transactions &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{% include "payapp/_admin_nav.html" %}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">All transactions</h1>
+    <p class="pp-muted mb-0">The complete ledger of payments and payment requests, newest first.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <span class="pp-pill">{{ transactions|length }} payment{{ transactions|length|pluralize }}</span>
+    <span class="pp-pill">{{ payment_requests|length }} request{{ payment_requests|length|pluralize }}</span>
+  </div>
+</div>
+
+<section class="pp-card mb-4">
+  <div class="pp-card-head">
+    <h2 class="pp-card-title">Payments</h2>
+    <span class="pp-muted small">Money that actually moved</span>
+  </div>
+  {% if transactions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pp-table">
+        <caption class="visually-hidden">Every completed payment between users</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Sender and recipient</th>
+            <th scope="col" class="text-end">Amount sent</th>
+            <th scope="col" class="text-end">Amount received</th>
+            <th scope="col" class="pp-ref-col">Reference</th>
+            <th scope="col">Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            {% include "payapp/_transaction_row.html" with tx=tx direction="all" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="pp-empty">
+      <span class="pp-empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7h13l-3-3"></path>
+          <path d="M21 17H8l3 3"></path>
+        </svg>
+      </span>
+      <p class="pp-empty-title">No payments have been made</p>
+      <p class="pp-empty-text">Once users start sending money, every payment is recorded here.</p>
+      <a class="btn btn-outline-primary" href="{% url 'payapp:admin_register' %}">Register an administrator</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="pp-card">
+  <div class="pp-card-head">
+    <h2 class="pp-card-title">Payment requests</h2>
+    <span class="pp-muted small">Including requests that were declined</span>
+  </div>
+  {% if payment_requests %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pp-table">
+        <caption class="visually-hidden">Every payment request in the service</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Requester and target</th>
+            <th scope="col" class="text-end">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col">Note</th>
+            <th scope="col" class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in payment_requests %}
+            {% include "payapp/_request_row.html" with req=req direction="all" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="pp-empty">
+      <span class="pp-empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5.5h16v13H4z"></path>
+          <path d="M4 6.5l8 6 8-6"></path>
+        </svg>
+      </span>
+      <p class="pp-empty-title">No payment requests yet</p>
+      <p class="pp-empty-text">Requests appear here whether they are pending, paid or declined.</p>
+      <a class="btn btn-outline-primary" href="{% url 'payapp:admin_register' %}">Register an administrator</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

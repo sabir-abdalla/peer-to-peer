@@ -1,0 +1,57 @@
+{% load payapp_extras %}
+{# One ledger row, shared by every table that lists transactions.               #}
+{# Expected context:                                                           #}
+{#   tx        - a payapp.models.Transaction                                   #}
+{#   direction - "sent", "received" or "all" (the administrator view)          #}
+{#   compact   - optional; drops the email and the converted-amount column,     #}
+{#               for the narrow cards on the dashboard                          #}
+{# Amounts are shown from the viewer's point of view: a sent row shows what    #}
+{# left the account, a received row shows what actually arrived after         #}
+{# conversion.  All user-supplied text (names, notes) is autoescaped.          #}
+<tr>
+  <td class="pp-col-date">
+    <span>{{ tx.created_at|date:"j M Y" }}</span>
+    <span class="pp-time">{{ tx.created_at|date:"H:i" }}</span>
+  </td>
+  <td>
+    {% if direction == "sent" %}
+      <span class="pp-party"><span class="pp-party-arrow pp-sent" aria-hidden="true">&uarr;</span>To {{ tx.recipient.full_name }}</span>
+      {% if not compact %}<span class="pp-party-meta">{{ tx.recipient.email }}</span>{% endif %}
+    {% elif direction == "received" %}
+      <span class="pp-party"><span class="pp-party-arrow pp-received" aria-hidden="true">&darr;</span>From {{ tx.sender.full_name }}</span>
+      {% if not compact %}<span class="pp-party-meta">{{ tx.sender.email }}</span>{% endif %}
+    {% else %}
+      <span class="pp-party">{{ tx.sender.full_name }} &rarr; {{ tx.recipient.full_name }}</span>
+      {% if not compact %}<span class="pp-party-meta">{{ tx.sender.email }} &rarr; {{ tx.recipient.email }}</span>{% endif %}
+    {% endif %}
+  </td>
+  <td class="text-end pp-money">
+    {% if direction == "received" %}
+      <span class="pp-amount pp-received">{{ tx.converted_amount|money:tx.converted_currency }}</span>
+      <span class="pp-cur">{{ tx.converted_currency }}</span>
+    {% else %}
+      <span class="pp-amount{% if direction == 'sent' %} pp-sent{% endif %}">{{ tx.amount|money:tx.currency }}</span>
+      <span class="pp-cur">{{ tx.currency }}</span>
+    {% endif %}
+  </td>
+  {% if not compact %}
+    <td class="text-end pp-money">
+      {% if tx.currency != tx.converted_currency %}
+        {% if direction == "received" %}
+          <span class="pp-amount">{{ tx.amount|money:tx.currency }}</span>
+          <span class="pp-cur">{{ tx.currency }}</span>
+        {% else %}
+          <span class="pp-amount">{{ tx.converted_amount|money:tx.converted_currency }}</span>
+          <span class="pp-cur">{{ tx.converted_currency }}</span>
+        {% endif %}
+        <span class="pp-rate">&times; {{ tx.rate|floatformat:4 }}</span>
+      {% else %}
+        <span class="pp-muted">&mdash;</span>
+      {% endif %}
+    </td>
+  {% endif %}
+  <td class="pp-ref-col"><code class="pp-ref">{{ tx.reference }}</code></td>
+  <td class="pp-note">
+    {% if tx.note %}{{ tx.note }}{% else %}<span class="pp-muted">&mdash;</span>{% endif %}
+  </td>
+</tr>

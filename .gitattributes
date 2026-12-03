@@ -1,0 +1,10 @@
+# Keep the shell scripts byte-for-byte as written: a Windows checkout must not
+# turn their line endings into CRLF, or the Linux build image cannot run them.
+*.sh text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf

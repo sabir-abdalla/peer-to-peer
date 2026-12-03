@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+<div class="pp-auth-wrap pp-error-wrap py-4">
+  <p class="pp-code mb-2">404</p>
+  <h1 class="h3 mb-2">We could not find that page</h1>
+  <p class="mb-4">
+    The address may be mistyped, or the payment or request may have been removed. Your money is
+    unaffected &mdash; nothing moves unless you confirm a payment.
+  </p>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'payapp:dashboard' %}">Back to your dashboard</a>
+  {% else %}
+    <a class="btn btn-primary" href="{% url 'register:login' %}">Sign in</a>
+  {% endif %}
+</div>
+{% endblock %}

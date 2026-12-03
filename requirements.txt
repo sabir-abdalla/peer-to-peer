@@ -1,0 +1,8 @@
+Django==5.2.20
+django-crispy-forms==2.7
+crispy-bootstrap5==2024.10
+requests==2.34.2
+
+# Production server and static-file serving (used by render.yaml / start.sh).
+gunicorn==23.0.0
+whitenoise==6.8.2

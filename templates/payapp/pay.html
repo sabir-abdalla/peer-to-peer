@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags payapp_extras %}
+
+{% block title %}Send money &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{% with currency=account.currency %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="pp-card h-100">
+      <h1 class="h3 mb-1">Send money</h1>
+      <p class="pp-muted small mb-4">
+        Pay another registered user straight from your balance. Enter the email address they
+        registered with &mdash; that address is their payment identifier.
+      </p>
+
+      {# PaymentForm validates the recipient address, the amount and the note. #}
+      <form method="post" action="{% url 'payapp:pay' %}">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-primary btn-lg" type="submit">Send payment</button>
+          <a class="btn btn-outline-secondary btn-lg" href="{% url 'payapp:dashboard' %}">Go back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="pp-card h-100">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">Before you send</h2>
+      </div>
+
+      <dl class="pp-detail-list mb-3">
+        <dt>Available to send</dt>
+        <dd class="pp-money">
+          {{ account.balance|money:currency }}
+          <span class="pp-cur">{{ account.currency }}</span>
+        </dd>
+      </dl>
+
+      {# The exchange rates are a fixed business fact of the service. #}
+      <p class="pp-rate-hint mb-3">
+        <strong>Rates:</strong> {{ exchange_rate_hint }}.<br>
+        Your payment leaves your {{ account.currency|default:"GBP" }} balance. If the recipient's
+        account uses another currency, we convert it at these fixed rates so they are credited in
+        their own currency.
+      </p>
+
+      <div class="pp-warning-note">
+        <strong>Payments are final.</strong> Money arrives immediately and cannot be reversed or
+        cancelled. Check the email address and the amount before you submit.
+      </div>
+
+      <p class="pp-muted small mt-3 mb-0">
+        Not sure you have the right address? <a href="{% url 'payapp:transactions' %}">Check your
+        transaction history</a> for people you have paid before.
+      </p>
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

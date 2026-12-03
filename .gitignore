@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+*.log
+staticfiles/
+
+# Local database (recreated by `manage.py migrate`)
+webapps.db
+webapps.db-journal
+webapps.db-wal
+webapps.db-shm
+
+# TLS material generated for local HTTPS testing
+certs/
+*.pem
+
+# Local configuration
+.env
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

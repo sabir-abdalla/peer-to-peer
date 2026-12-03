@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}That page has expired &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+<div class="pp-auth-wrap pp-error-wrap py-4">
+  <p class="pp-code mb-2">403</p>
+  <h1 class="h3 mb-2">Your form has expired</h1>
+  <p class="mb-4">
+    For your security, every form carries a one-off token and this one is no longer valid. Nothing
+    has been sent or paid. Reload the page, then submit the form again.
+  </p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{{ request.get_full_path }}">Reload the page</a>
+    {% if user.is_authenticated %}
+      <a class="btn btn-outline-primary" href="{% url 'payapp:dashboard' %}">Back to your dashboard</a>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'register:login' %}">Sign in again</a>
+    {% endif %}
+  </div>
+  {% if reason %}
+    <p class="small pp-muted mt-3 mb-0">Technical detail: {{ reason }}</p>
+  {% endif %}
+</div>
+{% endblock %}

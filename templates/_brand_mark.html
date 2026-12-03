@@ -1,0 +1,16 @@
+{# The Peer-to-Peer brand mark: two arrows passing money between two people.        #}
+{# Callers pass the rendered size and a page-unique gradient id, e.g.          #}
+{# {% include "_brand_mark.html" with size=30 mark_id="pp-mark-nav" %}.        #}
+{% with gradient_id=mark_id|default:"pp-mark-gradient" %}
+<svg class="pp-mark" width="{{ size|default:30 }}" height="{{ size|default:30 }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="{{ gradient_id }}" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f766e"></stop>
+      <stop offset="1" stop-color="#312e81"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#{{ gradient_id }})"></rect>
+  <path d="M8.5 12.25h13.5M18.5 8.5l3.75 3.75-3.75 3.75" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M23.5 19.75H10M13.5 16l-3.75 3.75L13.5 23.5" fill="none" stroke="#8ff0e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+{% endwith %}

@@ -1,0 +1,27 @@
+{% load humanize %}
+{# One notification, shown on the dashboard and on the notifications page.     #}
+{# Expected context: notification (a payapp.models.Notification).              #}
+{# Unread items get a coloured dot, a tinted card and a "Mark as read" form. #}
+<li class="pp-notification{% if not notification.is_read %} pp-notification-unread{% endif %}">
+  <span class="pp-notification-dot pp-level-{{ notification.level }}" aria-hidden="true"></span>
+  <div class="pp-notification-body">
+    <p class="pp-notification-text">
+      {% if not notification.is_read %}<span class="visually-hidden">Unread: </span>{% endif %}
+      {{ notification.message }}
+    </p>
+    <p class="pp-notification-meta">
+      <span>{{ notification.get_level_display }}</span>
+      <time datetime="{{ notification.created_at|date:'c' }}" title="{{ notification.created_at|date:'j M Y, H:i' }}">{{ notification.created_at|naturaltime }}</time>
+      {% if notification.url %}
+        <a class="pp-card-link" href="{{ notification.url }}">View details</a>
+      {% endif %}
+    </p>
+  </div>
+  {% if not notification.is_read %}
+    {# Marking as read changes state, so it must be a POST request with a token. #}
+    <form class="pp-notification-action" method="post" action="{% url 'payapp:notification_read' notification.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Mark as read</button>
+    </form>
+  {% endif %}
+</li>

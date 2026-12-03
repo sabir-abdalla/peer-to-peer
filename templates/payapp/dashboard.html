@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}Your dashboard &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{# ``currency`` is aliased once so a missing account cannot break a filter argument. #}
+{% with currency=account.currency %}
+{# Balance hero: the one number a payment service must make obvious. #}
+<section class="pp-hero mb-4">
+  <h1 class="visually-hidden">Your account dashboard</h1>
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <p class="pp-hero-eyebrow">Available balance</p>
+      <p class="pp-balance">
+        {{ account.balance|money:currency }}<span class="pp-balance-cur">{{ account.currency }}</span>
+      </p>
+      <p class="pp-hero-sub">
+        Signed in as {{ user.full_name }}{% if account %} &middot; Account opened {{ account.created_at|date:"F Y" }}{% endif %}
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-lg pp-btn-hero" href="{% url 'payapp:pay' %}">Send money</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'payapp:request_payment' %}">Request money</a>
+      </div>
+      {% if pending_request_count %}
+        <p class="pp-hero-sub mt-3 mb-0">
+          <a class="pp-hero-link" href="{% url 'payapp:transactions' %}#pane-requests-received">{{ pending_request_count }} payment request{{ pending_request_count|pluralize }} waiting for your answer</a>
+        </p>
+      {% endif %}
+    </div>
+    <div class="col-lg-5">
+      <dl class="pp-hero-stats mb-0">
+        <div class="pp-hero-stat">
+          <dt>Sent all time</dt>
+          <dd>{{ sent_total|money:currency }}</dd>
+        </div>
+        <div class="pp-hero-stat">
+          <dt>Received all time</dt>
+          <dd>{{ received_total|money:currency }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  {# Recent ledger activity, using the shared transaction row include. #}
+  <div class="col-lg-7">
+    <section class="pp-card">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">Recent activity</h2>
+        <a class="pp-card-link" href="{% url 'payapp:transactions' %}">View all transactions</a>
+      </div>
+      {% if recent_transactions %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle pp-table">
+            <caption class="visually-hidden">Your five most recent payments</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Counterparty</th>
+                <th scope="col" class="text-end">Amount</th>
+                <th scope="col" class="pp-ref-col">Reference</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in recent_transactions %}
+                {% if tx.sender_id == user.id %}
+                  {% include "payapp/_transaction_row.html" with tx=tx direction="sent" compact=True %}
+                {% else %}
+                  {% include "payapp/_transaction_row.html" with tx=tx direction="received" compact=True %}
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7h13l-3-3"></path>
+              <path d="M21 17H8l3 3"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">No payments yet</p>
+          <p class="pp-empty-text">Once you send or receive money, the latest movements appear here.</p>
+          <a class="btn btn-primary" href="{% url 'payapp:pay' %}">Send your first payment</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  {# Recent notifications, shared item markup with the notifications page. #}
+  <div class="col-lg-5">
+    <section class="pp-card h-100">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">Latest notifications</h2>
+        <a class="pp-card-link" href="{% url 'payapp:notifications' %}">View all notifications</a>
+      </div>
+      {% if recent_notifications %}
+        <ul class="pp-notifications">
+          {% for notification in recent_notifications %}
+            {% include "payapp/_notification_item.html" with notification=notification %}
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
+              <path d="M13.7 20a2 2 0 0 1-3.4 0"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">Nothing to report</p>
+          <p class="pp-empty-text">Payments and requests you send or receive will be announced here.</p>
+          <a class="btn btn-outline-primary" href="{% url 'payapp:transactions' %}">View your transactions</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  {# Pending requests need an answer, so they get their own full-width card. #}
+  <div class="col-12">
+    <section class="pp-card">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">Payment requests waiting for you</h2>
+        {% if pending_request_count %}
+          <span class="pp-pill">{{ pending_request_count }} pending</span>
+        {% endif %}
+      </div>
+      {% if incoming_requests %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle pp-table">
+            <caption class="visually-hidden">Payment requests you have not answered yet</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">From</th>
+                <th scope="col" class="text-end">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col">Note</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in incoming_requests %}
+                {% include "payapp/_request_row.html" with req=req direction="received" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5.5h16v13H4z"></path>
+              <path d="M4 6.5l8 6 8-6"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">No requests waiting</p>
+          <p class="pp-empty-text">Nobody has asked you for money. You can ask someone else for money instead.</p>
+          <a class="btn btn-outline-primary" href="{% url 'payapp:request_payment' %}">Request money</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

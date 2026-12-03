@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}Your transactions &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{# ``currency`` is aliased once so a missing account cannot break a filter argument. #}
+{% with currency=account.currency %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Your transactions</h1>
+    <p class="pp-muted mb-0">Everything you have sent, received, asked for and been asked for.</p>
+  </div>
+  <p class="pp-pill mb-0">
+    Balance: <span class="pp-money">{{ account.balance|money:currency }}</span>
+    <span class="pp-cur">{{ account.currency }}</span>
+  </p>
+</div>
+
+{# Plain anchor tabs: Bootstrap's bundle swaps the panes, no inline script needed. #}
+<ul class="nav nav-tabs pp-tabs" id="pp-transaction-tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <a class="nav-link active" id="tab-sent" href="#pane-sent" data-bs-toggle="tab" role="tab" aria-controls="pane-sent" aria-selected="true">
+      Sent <span class="pp-tab-count">{{ sent|length }}</span>
+    </a>
+  </li>
+  <li class="nav-item" role="presentation">
+    <a class="nav-link" id="tab-received" href="#pane-received" data-bs-toggle="tab" role="tab" aria-controls="pane-received" aria-selected="false">
+      Received <span class="pp-tab-count">{{ received|length }}</span>
+    </a>
+  </li>
+  <li class="nav-item" role="presentation">
+    <a class="nav-link" id="tab-requests-sent" href="#pane-requests-sent" data-bs-toggle="tab" role="tab" aria-controls="pane-requests-sent" aria-selected="false">
+      Requests sent <span class="pp-tab-count">{{ requests_sent|length }}</span>
+    </a>
+  </li>
+  <li class="nav-item" role="presentation">
+    <a class="nav-link" id="tab-requests-received" href="#pane-requests-received" data-bs-toggle="tab" role="tab" aria-controls="pane-requests-received" aria-selected="false">
+      Requests received <span class="pp-tab-count">{{ requests_received|length }}</span>
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content pt-3">
+  {# Payments you sent: red amounts, with what the recipient actually received. #}
+  <div class="tab-pane fade show active" id="pane-sent" role="tabpanel" aria-labelledby="tab-sent" tabindex="0">
+    <div class="pp-card">
+      {% if sent %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle pp-table">
+            <caption class="visually-hidden">Payments you have sent</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">To</th>
+                <th scope="col" class="text-end">Amount sent</th>
+                <th scope="col" class="text-end">Recipient received</th>
+                <th scope="col" class="pp-ref-col">Reference</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in sent %}
+                {% include "payapp/_transaction_row.html" with tx=tx direction="sent" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"></path>
+              <path d="M6 11l6-6 6 6"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">You have not sent any payments yet</p>
+          <p class="pp-empty-text">Payments you make appear here with their reference and note.</p>
+          <a class="btn btn-primary" href="{% url 'payapp:pay' %}">Send money</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Payments you received: green amounts, with what the sender originally paid. #}
+  <div class="tab-pane fade" id="pane-received" role="tabpanel" aria-labelledby="tab-received" tabindex="0">
+    <div class="pp-card">
+      {% if received %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle pp-table">
+            <caption class="visually-hidden">Payments you have received</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">From</th>
+                <th scope="col" class="text-end">Amount received</th>
+                <th scope="col" class="text-end">Sender paid</th>
+                <th scope="col" class="pp-ref-col">Reference</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in received %}
+                {% include "payapp/_transaction_row.html" with tx=tx direction="received" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14"></path>
+              <path d="M18 13l-6 6-6-6"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">No payments received yet</p>
+          <p class="pp-empty-text">Ask someone to pay you, or send them a request first.</p>
+          <a class="btn btn-primary" href="{% url 'payapp:request_payment' %}">Request money</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Requests you sent: the answer, once there is one, shows in the status badge. #}
+  <div class="tab-pane fade" id="pane-requests-sent" role="tabpanel" aria-labelledby="tab-requests-sent" tabindex="0">
+    <div class="pp-card">
+      {% if requests_sent %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle pp-table">
+            <caption class="visually-hidden">Payment requests you have sent</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">To</th>
+                <th scope="col" class="text-end">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col">Note</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests_sent %}
+                {% include "payapp/_request_row.html" with req=req direction="sent" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5.5h16v13H4z"></path>
+              <path d="M4 6.5l8 6 8-6"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">You have not requested any money</p>
+          <p class="pp-empty-text">Requests you send and their answers are listed here.</p>
+          <a class="btn btn-primary" href="{% url 'payapp:request_payment' %}">Request money</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Requests other people sent you: "Review request" opens the pay-or-decline page. #}
+  <div class="tab-pane fade" id="pane-requests-received" role="tabpanel" aria-labelledby="tab-requests-received" tabindex="0">
+    <div class="pp-card">
+      {% if requests_received %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle pp-table">
+            <caption class="visually-hidden">Payment requests other people sent you</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">From</th>
+                <th scope="col" class="text-end">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col">Note</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests_received %}
+                {% include "payapp/_request_row.html" with req=req direction="received" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="pp-empty">
+          <span class="pp-empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6.5H4v11h16z"></path>
+              <path d="M8 11h8"></path>
+              <path d="M8 14.5h5"></path>
+            </svg>
+          </span>
+          <p class="pp-empty-title">No one has asked you for money</p>
+          <p class="pp-empty-text">When someone sends you a payment request, you can pay or decline it here.</p>
+          <a class="btn btn-primary" href="{% url 'payapp:request_payment' %}">Request money</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

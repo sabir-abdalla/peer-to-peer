@@ -1,0 +1,43 @@
+{% load payapp_extras %}
+{# One payment-request row, shared by the dashboard and the transactions page. #}
+{# Expected context:                                                            #}
+{#   req       - a payapp.models.PaymentRequest                                 #}
+{#   direction - "sent" (you asked), "received" (someone asks you) or "all"      #}
+{#               (the administrator view, which shows both sides)               #}
+<tr>
+  <td class="pp-col-date">
+    <span>{{ req.created_at|date:"j M Y" }}</span>
+    <span class="pp-time">{{ req.created_at|date:"H:i" }}</span>
+  </td>
+  <td>
+    {% if direction == "sent" %}
+      <span class="pp-party">To {{ req.target.full_name }}</span>
+      <span class="pp-party-meta">{{ req.target.email }}</span>
+    {% elif direction == "received" %}
+      <span class="pp-party">From {{ req.requester.full_name }}</span>
+      <span class="pp-party-meta">{{ req.requester.email }}</span>
+    {% else %}
+      {# Administrator view: show both sides of the request. #}
+      <span class="pp-party">{{ req.requester.full_name }} &rarr; {{ req.target.full_name }}</span>
+      <span class="pp-party-meta">{{ req.requester.email }} &rarr; {{ req.target.email }}</span>
+    {% endif %}
+  </td>
+  <td class="text-end pp-money">
+    <span class="pp-amount">{{ req.amount|money:req.currency }}</span>
+    <span class="pp-cur">{{ req.currency }}</span>
+  </td>
+  <td><span class="badge {{ req.status|status_class }}">{{ req.get_status_display }}</span></td>
+  <td class="pp-note">
+    {% if req.note %}{{ req.note }}{% else %}<span class="pp-muted">&mdash;</span>{% endif %}
+  </td>
+  <td class="text-end">
+    {% if req.is_pending and direction == "received" %}
+      {# Only the person being asked can answer a request. #}
+      <a class="btn btn-sm btn-primary" href="{% url 'payapp:request_respond' req.pk %}">Review request</a>
+    {% elif req.is_pending %}
+      <span class="small pp-muted">Awaiting reply</span>
+    {% else %}
+      <span class="small pp-muted">&mdash;</span>
+    {% endif %}
+  </td>
+</tr>

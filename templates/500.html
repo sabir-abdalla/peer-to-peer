@@ -1,0 +1,37 @@
+{% load static %}
+{# Deliberately standalone: this page must render even when the database, a    #}
+{# context processor or the session is what failed, so it does not extend      #}
+{# base.html and reads nothing from the database.                              #}
+<!doctype html>
+<html lang="en-gb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Something went wrong &middot; Peer-to-Peer</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="pp-body pp-auth">
+<main id="main" class="pp-main pp-auth-main">
+  <div class="container pp-container">
+    <div class="pp-auth-wrap pp-error-wrap py-4">
+      <div class="pp-auth-brand">
+        <span class="pp-brand">
+          {% include "_brand_mark.html" with size=36 mark_id="pp-mark-error" %}
+          <span>Peer-to-Peer</span>
+        </span>
+      </div>
+      <p class="pp-code mb-2">500</p>
+      <h1 class="h3 mb-2">Something went wrong our end</h1>
+      <p class="mb-4">
+        The page could not be completed. No payment is taken unless you saw a confirmation, so it is
+        safe to go back and try again. If it keeps happening, sign out and sign in again.
+      </p>
+      <a class="btn btn-primary" href="{% url 'site-root' %}">Back to the home page</a>
+      <p class="small pp-muted mt-3 mb-0">If you were paying someone, check your transaction history before trying again.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

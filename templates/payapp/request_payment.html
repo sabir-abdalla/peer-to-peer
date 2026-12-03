@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags payapp_extras %}
+
+{% block title %}Request money &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="pp-card h-100">
+      <h1 class="h3 mb-1">Request money</h1>
+      <p class="pp-muted small mb-4">
+        Ask another registered user to pay you, using the email address they registered with. A
+        request is only a request: no money moves until they agree to it.
+      </p>
+
+      {# PaymentRequestForm validates the target address and the amount. #}
+      <form method="post" action="{% url 'payapp:request_payment' %}">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-primary btn-lg" type="submit">Send request</button>
+          <a class="btn btn-outline-secondary btn-lg" href="{% url 'payapp:dashboard' %}">Go back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="pp-card h-100">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">How requests work</h2>
+      </div>
+
+      <ol class="pp-steps ps-3 mb-3">
+        <li class="mb-2">We send your request to the other person's notifications.</li>
+        <li class="mb-2">They see the amount, your name and your note, and choose to pay or decline.</li>
+        <li class="mb-0">
+          If they pay, the money is converted from their balance into your
+          {{ account.currency|default:"GBP" }} account at our fixed rates. If they decline, nothing
+          happens and the request closes.
+        </li>
+      </ol>
+
+      <p class="pp-rate-hint mb-3">
+        <strong>Rates:</strong> {{ exchange_rate_hint }}. The amount you ask for is in your own
+        currency ({{ account.currency|default:"GBP" }}), and that is exactly what you receive.
+      </p>
+
+      <p class="pp-muted small mb-0">
+        You can follow the answer on the
+        <a href="{% url 'payapp:transactions' %}#pane-requests-sent">requests you have sent</a> tab.
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock %}

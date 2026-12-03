@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{# Access errors are sentences, so they read left-aligned; only the code is centred. #}
+<div class="pp-auth-wrap pp-error-wrap py-4">
+  <p class="pp-code mb-2">403</p>
+  <h1 class="h3 mb-2">You are not allowed to see that page</h1>
+  <p class="mb-4">
+    Your account is signed in, but this page belongs to someone else or needs administrator
+    rights. If you followed a link from an email, check that you are using the right account.
+  </p>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'payapp:dashboard' %}">Back to your dashboard</a>
+    <p class="small pp-muted mt-3 mb-0">Signed in as {{ user.full_name }} ({{ user.email }}).</p>
+  {% else %}
+    <a class="btn btn-primary" href="{% url 'register:login' %}">Sign in</a>
+    <p class="small pp-muted mt-3 mb-0">Signing in gives you access to your own account pages.</p>
+  {% endif %}
+</div>
+{% endblock %}

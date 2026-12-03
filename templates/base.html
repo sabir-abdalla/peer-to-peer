@@ -1,0 +1,153 @@
+{% load static payapp_extras %}
+<!doctype html>
+<html lang="en-gb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# The interface is light only; this keeps native controls light too. #}
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Peer-to-Peer is a simple, secure way to send and request money between registered users.">
+  <title>{% block title %}Peer-to-Peer{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="pp-body {% block body_class %}{% endblock %}">
+<a class="pp-skip-link" href="#main">Skip to main content</a>
+
+{# Sticky, translucent navigation.  It serves anonymous visitors (sign in / create #}
+{# account) as well as users and administrators, so every branch is guarded.       #}
+<header class="pp-navbar">
+  <nav class="navbar navbar-expand-lg container pp-container" aria-label="Main navigation">
+    <a class="navbar-brand pp-brand" href="{% if user.is_authenticated %}{% url 'payapp:dashboard' %}{% else %}{% url 'register:login' %}{% endif %}">
+      {# The brand mark: two arrows passing money between two people. #}
+      {% include "_brand_mark.html" with size=30 mark_id="pp-mark-nav" %}
+      <span>Peer-to-Peer</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pp-navigation" aria-controls="pp-navigation" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="pp-navigation">
+      {% with view=request.resolver_match.view_name %}
+        {% if user.is_authenticated %}
+          <ul class="navbar-nav me-auto pp-nav-links">
+            <li class="nav-item">
+              <a class="nav-link{% if view == 'payapp:dashboard' %} active{% endif %}" href="{% url 'payapp:dashboard' %}"{% if view == 'payapp:dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{% if view == 'payapp:pay' %} active{% endif %}" href="{% url 'payapp:pay' %}"{% if view == 'payapp:pay' %} aria-current="page"{% endif %}>Send money</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{% if view == 'payapp:request_payment' %} active{% endif %}" href="{% url 'payapp:request_payment' %}"{% if view == 'payapp:request_payment' %} aria-current="page"{% endif %}>Request money</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{% if view == 'payapp:transactions' %} active{% endif %}" href="{% url 'payapp:transactions' %}"{% if view == 'payapp:transactions' %} aria-current="page"{% endif %}>Transactions</a>
+            </li>
+          </ul>
+
+          <ul class="navbar-nav align-items-lg-center gap-lg-1 pp-nav-actions">
+            <li class="nav-item">
+              {# The accessible name carries the count; the red badge is visual only. #}
+              <a class="pp-icon-btn" href="{% url 'payapp:notifications' %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
+                  <path d="M13.7 20a2 2 0 0 1-3.4 0"></path>
+                </svg>
+                {% if unread_notification_count %}
+                  <span class="pp-badge" aria-hidden="true">{{ unread_notification_count }}</span>
+                {% endif %}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="pp-icon-btn" href="{% url 'payapp:transactions' %}#pane-requests-received" aria-label="Payment requests{% if pending_request_count %}, {{ pending_request_count }} awaiting you{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 5.5h16v13H4z"></path>
+                  <path d="M4 6.5l8 6 8-6"></path>
+                </svg>
+                {% if pending_request_count %}
+                  <span class="pp-badge" aria-hidden="true">{{ pending_request_count }}</span>
+                {% endif %}
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <button class="pp-user-btn dropdown-toggle" type="button" id="pp-user-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ user.full_name }}">
+                <span class="pp-avatar" aria-hidden="true">{{ user|initials }}</span>
+                <span class="d-none d-lg-inline" aria-hidden="true">{{ user.full_name }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end pp-dropdown" aria-labelledby="pp-user-menu">
+                <li class="px-2 pt-1 pb-2">
+                  <p class="mb-0 fw-semibold">{{ user.full_name }}</p>
+                  <p class="mb-1 small pp-muted">{{ user.email }}</p>
+                  <span class="pp-cur">{{ user.currency }}</span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'payapp:transactions' %}">Transaction history</a></li>
+                {% if user.is_staff %}
+                  <li><a class="dropdown-item" href="{% url 'payapp:admin_dashboard' %}">Administrator area</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  {# Signing out is a POST so that a link cannot do it. #}
+                  {# A menu row keeps the label at its natural width. #}
+                  <form method="post" action="{% url 'register:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item pp-danger">Sign out</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        {% else %}
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'register:login' %}">Sign in</a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-primary pp-nav-cta" href="{% url 'register:register' %}">Create account</a>
+            </li>
+          </ul>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="pp-main {% block main_class %}{% endblock %}">
+  <div class="container pp-container {% block container_class %}{% endblock %}">
+    {# Flash messages: MESSAGE_TAGS maps levels to Bootstrap alert classes. #}
+    {% if messages %}
+      <div class="pp-messages mb-4" aria-live="polite">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show pp-alert" role="status">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss message"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<footer class="pp-footer">
+  <div class="container pp-container pp-footer-inner">
+    <p><span class="fw-semibold text-body">Peer-to-Peer</span></p>
+    {% if user.is_authenticated %}
+      {# Signed-in visitors already have these links in the navigation bar; the #}
+      {# footer repeats them as a quiet shortcut at the end of long pages.      #}
+      <ul class="pp-footer-links">
+        <li><a href="{% url 'payapp:transactions' %}">Transactions</a></li>
+        <li><a href="{% url 'payapp:notifications' %}">Notifications</a></li>
+      </ul>
+    {% endif %}
+  </div>
+</footer>
+
+{# Bootstrap's bundle provides the dropdown, tab and dismissible-alert behaviour. #}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

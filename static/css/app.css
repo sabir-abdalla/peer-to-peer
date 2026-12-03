@@ -1,0 +1,951 @@
+/* ==========================================================================
+   Peer-to-Peer — application stylesheet
+   --------------------------------------------------------------------------
+   Bootstrap 5.3 supplies the grid and every component; this file adds the
+   Peer-to-Peer look on top of it.
+
+   Section 1 declares the palette.  Each semantic colour has exactly one hue
+   and the few tones of that hue the design needs (a tint for surfaces, an ink
+   for text on the tint, a hover for solid fills, and the text colour that sits
+   on the solid fill).  Every component rule below reads its colours from those
+   tokens, never from a literal, so section 15 can swap the whole palette for
+   dark mode by re-declaring the tokens and patching the handful of Bootstrap
+   defaults that bake a light value into the compiled CSS.
+   ========================================================================== */
+
+/* 1. Design tokens ------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Blue-tinted greys: headings, body, meta, rules and surfaces. */
+  --pp-ink: #0f172a;
+  --pp-body: #334155;
+  --pp-muted: #64748b;
+  --pp-line: #e2e8f0;
+  --pp-line-strong: #cbd5e1;
+  --pp-bg: #f6f8fb;
+  --pp-surface: #ffffff;
+  --pp-surface-2: #f1f5f9;
+  --pp-field-bg: #ffffff;
+  --pp-nav-bg: rgba(255, 255, 255, 0.9);
+
+  /* Teal — primary actions, links, active navigation. */
+  --pp-teal: #0f766e;
+  --pp-teal-hover: #115e59;
+  --pp-teal-tint: #ccfbf1;
+  --pp-teal-wash: #f0fdfa;
+  --pp-teal-ink: #115e59;
+  --pp-teal-on: #f0fdfa;
+
+  /* Green — money received, success. */
+  --pp-green: #15803d;
+  --pp-green-hover: #166534;
+  --pp-green-tint: #dcfce7;
+  --pp-green-ink: #166534;
+  --pp-green-on: #f0fdf4;
+
+  /* Amber — warnings, pending states. */
+  --pp-amber: #b45309;
+  --pp-amber-hover: #92400e;
+  --pp-amber-tint: #fef3c7;
+  --pp-amber-ink: #92400e;
+  --pp-amber-on: #fffbeb;
+
+  /* Red — money sent, destructive actions, errors. */
+  --pp-red: #b91c1c;
+  --pp-red-hover: #991b1b;
+  --pp-red-tint: #fee2e2;
+  --pp-red-ink: #991b1b;
+  --pp-red-on: #fef2f2;
+
+  /* Indigo — administrator chrome. */
+  --pp-indigo: #4338ca;
+  --pp-indigo-hover: #3730a3;
+  --pp-indigo-tint: #e0e7ff;
+  --pp-indigo-line: #c7d2fe;
+  --pp-indigo-ink: #3730a3;
+  --pp-indigo-on: #eef2ff;
+
+  /* Slate — neutral chips and secondary badges. */
+  --pp-slate-tint: #f1f5f9;
+  --pp-slate-ink: #475569;
+
+  /* Dashboard hero: a dark teal-to-indigo surface with tinted text on it. */
+  --pp-hero-start: #053b3c;
+  --pp-hero-mid: #0b3f46;
+  --pp-hero-end: #1e1b4b;
+  --pp-hero-text: #eafaf7;
+  --pp-hero-muted: #a7e3dc;
+  --pp-hero-line: rgba(234, 250, 247, 0.18);
+  --pp-hero-panel: rgba(234, 250, 247, 0.08);
+  --pp-hero-glow: rgba(45, 212, 191, 0.28);
+  --pp-hero-cta-bg: #eafaf7;
+  --pp-hero-cta-ink: #05302f;
+
+  /* Shape, layered shadows, focus rings and the auth backdrop. */
+  --pp-radius: 16px;
+  --pp-radius-sm: 12px;
+  --pp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.12);
+  --pp-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+  --pp-shadow-lg: 0 1px 2px rgba(15, 23, 42, 0.07), 0 12px 28px -12px rgba(15, 23, 42, 0.18),
+    0 32px 64px -24px rgba(15, 23, 42, 0.22);
+  --pp-ring: 0 0 0 0.25rem rgba(15, 118, 110, 0.22);
+  --pp-red-ring: rgba(185, 28, 28, 0.2);
+  --pp-mark-shadow: 0 6px 14px -8px rgba(15, 118, 110, 0.9);
+  --pp-auth-glow-1: #e4f4f1;
+  --pp-auth-glow-2: #e6e6fb;
+
+  /* Bootstrap runtime hooks: components inherit the palette from here. */
+  --bs-body-color: var(--pp-body);
+  --bs-body-color-rgb: 51, 65, 85;
+  --bs-body-bg: var(--pp-bg);
+  --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-secondary-color: var(--pp-muted);
+  --bs-tertiary-color: var(--pp-muted);
+  --bs-emphasis-color: var(--pp-ink);
+  --bs-emphasis-color-rgb: 15, 23, 42;
+  --bs-heading-color: var(--pp-ink);
+  --bs-primary: var(--pp-teal);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: var(--pp-teal);
+  --bs-link-hover-color: var(--pp-teal-hover);
+  --bs-border-color: var(--pp-line);
+  --bs-border-color-translucent: var(--pp-line);
+  --bs-secondary-bg: var(--pp-surface-2);
+  --bs-tertiary-bg: var(--pp-surface-2);
+  --bs-border-radius: var(--pp-radius-sm);
+  --bs-border-radius-lg: var(--pp-radius);
+  --bs-form-invalid-color: var(--pp-red);
+  --bs-form-valid-color: var(--pp-green);
+}
+
+/* 2. Base layout and typography ------------------------------------------
+   Headlines are tight and slightly tracked in; body copy stays at regular
+   weight.  New sections get 2.25rem of space above the heading, headings
+   inside a card 1.5rem, while the first heading on a page stays tight. */
+body.pp-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-weight: 400;
+}
+
+main.pp-main { flex: 1 0 auto; padding-block: 1.75rem 3rem; }
+
+/* The gutter belongs to the container so no text ever touches a card edge. */
+.pp-container {
+  max-width: 1140px;
+  padding-inline: clamp(1.15rem, 4vw, 2.5rem);
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--pp-ink);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+}
+
+h1, h2 { line-height: 1.12; }
+
+p { line-height: 1.55; }
+
+.pp-main h1 { margin-block: 0 0.75rem; }
+.pp-card > h1, .pp-card > h2, .pp-card > h3 { margin-block-start: 0; }
+.pp-card > * + h2, .pp-card > * + h3 { margin-block-start: 1.5rem; }
+.pp-section-title { margin-block: 2.25rem 1rem; font-size: 1.15rem; }
+.pp-muted { color: var(--pp-muted) !important; }
+a { text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--pp-teal); outline-offset: 2px; }
+
+.pp-skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 1080;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 var(--pp-radius-sm) 0;
+  background: var(--pp-surface);
+  color: var(--pp-teal);
+  font-weight: 600;
+}
+
+.pp-skip-link:focus { left: 0; }
+
+/* 3. Buttons ---------------------------------------------------------------
+   Horizontal padding is generous so a short label still fills its button. */
+.btn {
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.55rem;
+  --bs-btn-font-weight: 500;
+  border-radius: 10px;
+}
+
+.btn-sm { --bs-btn-padding-x: 1.25rem; --bs-btn-padding-y: 0.35rem; }
+.btn-lg { --bs-btn-padding-x: 1.5rem; --bs-btn-padding-y: 0.8rem; font-size: 1.05rem; border-radius: 12px; }
+
+.btn-primary {
+  --bs-btn-color: var(--pp-teal-on);
+  --bs-btn-bg: var(--pp-teal);
+  --bs-btn-border-color: var(--pp-teal);
+  --bs-btn-hover-color: var(--pp-teal-on);
+  --bs-btn-hover-bg: var(--pp-teal-hover);
+  --bs-btn-hover-border-color: var(--pp-teal-hover);
+  --bs-btn-active-color: var(--pp-teal-on);
+  --bs-btn-active-bg: var(--pp-teal-hover);
+  --bs-btn-active-border-color: var(--pp-teal-hover);
+  --bs-btn-disabled-bg: var(--pp-teal);
+  --bs-btn-disabled-border-color: var(--pp-teal);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--pp-teal);
+  --bs-btn-border-color: var(--pp-teal);
+  --bs-btn-hover-color: var(--pp-teal-on);
+  --bs-btn-hover-bg: var(--pp-teal);
+  --bs-btn-hover-border-color: var(--pp-teal);
+  --bs-btn-active-color: var(--pp-teal-on);
+  --bs-btn-active-bg: var(--pp-teal-hover);
+  --bs-btn-active-border-color: var(--pp-teal-hover);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--pp-body);
+  --bs-btn-border-color: var(--pp-line-strong);
+  --bs-btn-hover-color: var(--pp-ink);
+  --bs-btn-hover-bg: var(--pp-surface-2);
+  --bs-btn-hover-border-color: var(--pp-line-strong);
+  --bs-btn-active-color: var(--pp-ink);
+  --bs-btn-active-bg: var(--pp-surface-2);
+  --bs-btn-active-border-color: var(--pp-line-strong);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--pp-red);
+  --bs-btn-border-color: var(--pp-red);
+  --bs-btn-hover-color: var(--pp-red-on);
+  --bs-btn-hover-bg: var(--pp-red);
+  --bs-btn-hover-border-color: var(--pp-red);
+  --bs-btn-active-color: var(--pp-red-on);
+  --bs-btn-active-bg: var(--pp-red-hover);
+  --bs-btn-active-border-color: var(--pp-red-hover);
+}
+
+.btn-link {
+  --bs-btn-color: var(--pp-teal);
+  --bs-btn-hover-color: var(--pp-teal-hover);
+  --bs-btn-font-weight: 500;
+}
+
+/* Quiet destructive action: the red hue without a filled button. */
+.pp-danger { color: var(--pp-red); text-decoration: none; }
+.pp-danger:hover, .pp-danger:focus-visible { color: var(--pp-red-hover); text-decoration: underline; }
+
+/* Landing-page CTA: the single dominant action on the auth card. */
+.pp-auth-card .btn-lg { padding-block: 0.95rem; font-size: 1.06rem; font-weight: 600; }
+/* Slightly larger hit area for the navbar call to action. */
+.pp-nav-cta { --bs-btn-padding-x: 1.4rem; --bs-btn-padding-y: 0.6rem; }
+
+/* 4. Navigation ---------------------------------------------------------- */
+.pp-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--pp-nav-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--pp-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pp-brand:hover { color: var(--pp-teal); }
+.pp-mark { flex: none; border-radius: 9px; box-shadow: var(--pp-mark-shadow); }
+/* The toggler's border and focus ring are Bootstrap values; point them at the
+   palette so they match in both themes. */
+.pp-navbar .navbar { --bs-navbar-toggler-border-color: var(--pp-line); }
+.navbar-toggler:focus { box-shadow: var(--pp-ring); }
+.pp-nav-links { gap: 0.15rem; }
+
+.pp-navbar .nav-link {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  color: var(--pp-body);
+  font-weight: 500;
+}
+
+.pp-navbar .nav-link:hover { color: var(--pp-teal); background: var(--pp-teal-wash); }
+.pp-navbar .nav-link.active { color: var(--pp-teal); background: var(--pp-teal-tint); font-weight: 600; }
+
+.pp-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  color: var(--pp-body);
+}
+
+.pp-icon-btn:hover { background: var(--pp-surface-2); color: var(--pp-teal); }
+.pp-icon-btn svg { width: 1.25rem; height: 1.25rem; }
+
+.pp-badge {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.1rem;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--pp-red);
+  color: var(--pp-red-on);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--pp-surface);
+}
+
+.pp-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.7rem 0.28rem 0.32rem;
+  border: 1px solid var(--pp-line);
+  border-radius: 999px;
+  background: var(--pp-surface);
+  color: var(--pp-ink);
+  font-weight: 600;
+}
+
+.pp-user-btn:hover { border-color: var(--pp-teal); color: var(--pp-teal); }
+
+.pp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pp-teal), var(--pp-indigo));
+  color: var(--pp-teal-on);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pp-dropdown {
+  --bs-dropdown-bg: var(--pp-surface);
+  --bs-dropdown-color: var(--pp-body);
+  --bs-dropdown-link-color: var(--pp-body);
+  --bs-dropdown-link-hover-bg: var(--pp-surface-2);
+  --bs-dropdown-link-hover-color: var(--pp-ink);
+  --bs-dropdown-border-color: var(--pp-line);
+  --bs-dropdown-divider-bg: var(--pp-line);
+  min-width: 16rem;
+  padding: 0.4rem;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  box-shadow: var(--pp-shadow);
+}
+
+.pp-dropdown .dropdown-item { padding: 0.5rem 0.7rem; border-radius: 8px; }
+.pp-dropdown .dropdown-item.pp-danger { color: var(--pp-red); }
+.pp-dropdown .dropdown-item.pp-danger:hover,
+.pp-dropdown .dropdown-item.pp-danger:focus { background: var(--pp-red-tint); color: var(--pp-red-ink); }
+/* The sign-out form is a normal dropdown row, not a stretched button. */
+.pp-dropdown form { margin: 0; }
+.pp-dropdown form .dropdown-item { width: 100%; text-align: left; background: none; border: 0; }
+
+/* 5. Dashboard hero ------------------------------------------------------ */
+.pp-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.6rem, 3vw, 2.6rem);
+  border-radius: var(--pp-radius);
+  color: var(--pp-hero-text);
+  box-shadow: var(--pp-shadow);
+  background: linear-gradient(135deg, var(--pp-hero-start) 0%, var(--pp-hero-mid) 45%, var(--pp-hero-end) 100%);
+}
+
+.pp-hero::after {
+  content: "";
+  position: absolute;
+  right: -8%;
+  bottom: -55%;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--pp-hero-glow), transparent 62%);
+}
+
+.pp-hero-eyebrow {
+  margin-bottom: 0.35rem;
+  color: var(--pp-hero-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pp-balance {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.pp-balance-cur {
+  margin-left: 0.4rem;
+  color: var(--pp-hero-muted);
+  font-size: 0.32em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  vertical-align: middle;
+}
+
+.pp-hero-sub { margin: 0.5rem 0 1.25rem; color: var(--pp-hero-muted); }
+.pp-hero-link { color: var(--pp-hero-text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--pp-hero-line); }
+.pp-hero-link:hover { color: var(--pp-hero-muted); }
+.pp-hero-stats { display: grid; gap: 0.6rem; margin: 0; }
+
+/* Label and figure share a baseline; the figure is right-aligned. */
+.pp-hero-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pp-hero-line);
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-hero-panel);
+}
+
+.pp-hero-stat dt {
+  margin: 0;
+  color: var(--pp-hero-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pp-hero-stat dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pp-hero .btn-light {
+  --bs-btn-bg: var(--pp-hero-cta-bg);
+  --bs-btn-border-color: var(--pp-hero-cta-bg);
+  --bs-btn-color: var(--pp-hero-cta-ink);
+}
+
+.pp-hero .btn-outline-light {
+  --bs-btn-color: var(--pp-hero-text);
+  --bs-btn-border-color: var(--pp-hero-line);
+  --bs-btn-hover-color: var(--pp-hero-cta-ink);
+  --bs-btn-hover-bg: var(--pp-hero-text);
+  --bs-btn-hover-border-color: var(--pp-hero-text);
+  --bs-btn-active-color: var(--pp-hero-cta-ink);
+  --bs-btn-active-bg: var(--pp-hero-text);
+  --bs-btn-active-border-color: var(--pp-hero-text);
+}
+
+/* 6. Cards and statistics ------------------------------------------------ */
+/* Cards do not stretch by default (stacked cards must not fill a column); the
+   templates add Bootstrap's .h-100 only where two cards sit side by side. */
+.pp-card {
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  background: var(--pp-surface);
+  box-shadow: var(--pp-shadow);
+}
+
+/* Let table wrappers shrink inside grid columns instead of widening the page. */
+.row > * { min-width: 0; }
+
+.pp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.pp-card-title { margin: 0; font-size: 1.02rem; font-weight: 600; }
+.pp-card-link { font-size: 0.87rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+
+/* A statistic is a label, a right-aligned figure on the same baseline, and a
+   footnote underneath. */
+.pp-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  padding: 1.15rem 1.5rem;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  background: var(--pp-surface);
+  box-shadow: var(--pp-shadow);
+}
+
+.pp-stat-label {
+  grid-column: 1;
+  margin: 0;
+  color: var(--pp-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pp-stat-value {
+  grid-column: 2;
+  margin: 0;
+  color: var(--pp-ink);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pp-stat-foot {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+  color: var(--pp-muted);
+  font-size: 0.85rem;
+}
+
+/* 7. Money, currency badges and status ----------------------------------- */
+.pp-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp-amount { font-weight: 500; }
+.pp-sent { color: var(--pp-red) !important; }
+.pp-received { color: var(--pp-green) !important; }
+
+.pp-cur {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: var(--pp-slate-tint);
+  color: var(--pp-slate-ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  vertical-align: 0.08em;
+}
+
+.pp-rate { display: block; color: var(--pp-muted); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+
+.pp-ref {
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  background: var(--pp-slate-tint);
+  color: var(--pp-slate-ink);
+  font-size: 0.78rem;
+}
+
+.pp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--pp-teal-tint);
+  color: var(--pp-teal-ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bootstrap's colour badges are re-pointed at the single hues so a "pending"
+   badge, a declined amount and a warning alert can never disagree. */
+.text-bg-warning { background-color: var(--pp-amber-tint) !important; color: var(--pp-amber-ink) !important; }
+.text-bg-success { background-color: var(--pp-green-tint) !important; color: var(--pp-green-ink) !important; }
+.text-bg-danger { background-color: var(--pp-red-tint) !important; color: var(--pp-red-ink) !important; }
+.text-bg-primary { background-color: var(--pp-indigo-tint) !important; color: var(--pp-indigo-ink) !important; }
+.text-bg-secondary { background-color: var(--pp-slate-tint) !important; color: var(--pp-slate-ink) !important; }
+.badge { font-weight: 600; letter-spacing: 0.01em; padding: 0.4em 0.65em; }
+
+/* 8. Tables -------------------------------------------------------------- */
+.pp-table {
+  --bs-table-color: var(--pp-body);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--pp-line);
+  --bs-table-hover-color: var(--pp-ink);
+  --bs-table-hover-bg: var(--pp-surface-2);
+  --bs-table-striped-bg: var(--pp-surface-2);
+  margin: 0;
+}
+
+.pp-table thead th {
+  padding-block: 0.4rem 0.65rem;
+  border-bottom: 1px solid var(--pp-line);
+  color: var(--pp-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+/* ``align-middle`` on the table element would otherwise win over the rule
+   above; header cells keep their baseline alignment. */
+.pp-table.align-middle thead th { vertical-align: baseline; }
+.pp-table tbody td { padding-block: 0.75rem; border-color: var(--pp-line); vertical-align: middle; }
+.pp-table tbody tr:last-child td { border-bottom: 0; }
+.pp-col-date { white-space: nowrap; font-size: 0.88rem; }
+.pp-time { display: block; color: var(--pp-muted); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.pp-party { display: block; font-weight: 400; }
+.pp-party-meta { display: block; color: var(--pp-muted); font-size: 0.78rem; word-break: break-word; }
+.pp-party-arrow { margin-right: 0.15rem; font-weight: 600; }
+.pp-note { min-width: 8rem; max-width: 18rem; color: var(--pp-body); font-size: 0.9rem; overflow-wrap: anywhere; }
+
+/* 9. Tabs ---------------------------------------------------------------- */
+.pp-tabs { gap: 0.25rem; border-bottom: 1px solid var(--pp-line); }
+
+.pp-tabs .nav-link {
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--pp-body);
+  font-weight: 500;
+}
+
+.pp-tabs .nav-link:hover { color: var(--pp-teal); border-bottom-color: var(--pp-teal-tint); }
+.pp-tabs .nav-link.active { color: var(--pp-teal); background: transparent; border-bottom-color: var(--pp-teal); }
+
+.pp-tab-count {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--pp-slate-tint);
+  color: var(--pp-slate-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-tabs .nav-link.active .pp-tab-count { background: var(--pp-teal-tint); color: var(--pp-teal-ink); }
+
+/* 10. Forms and feedback ------------------------------------------------- */
+.pp-form-card { max-width: 34rem; }
+.form-label { margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+
+.form-control, .form-select {
+  padding: 0.6rem 0.8rem;
+  border-color: var(--pp-line-strong);
+  border-radius: 10px;
+  background-color: var(--pp-field-bg);
+  color: var(--pp-ink);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--pp-teal);
+  background-color: var(--pp-field-bg);
+  color: var(--pp-ink);
+  box-shadow: var(--pp-ring);
+}
+
+.form-control::placeholder { color: var(--pp-muted); opacity: 1; }
+.form-text { color: var(--pp-muted); }
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--pp-red); }
+.form-control.is-invalid:focus, .form-select.is-invalid:focus { box-shadow: 0 0 0 0.25rem var(--pp-red-ring); }
+.invalid-feedback, .form-text.text-danger { color: var(--pp-red) !important; }
+
+.alert { border: 1px solid transparent; border-radius: var(--pp-radius-sm); line-height: 1.5; }
+.alert-success { --bs-alert-color: var(--pp-green-ink); --bs-alert-bg: var(--pp-green-tint); --bs-alert-border-color: var(--pp-green); }
+.alert-info { --bs-alert-color: var(--pp-teal-ink); --bs-alert-bg: var(--pp-teal-tint); --bs-alert-border-color: var(--pp-teal); }
+.alert-warning { --bs-alert-color: var(--pp-amber-ink); --bs-alert-bg: var(--pp-amber-tint); --bs-alert-border-color: var(--pp-amber); }
+.alert-danger { --bs-alert-color: var(--pp-red-ink); --bs-alert-bg: var(--pp-red-tint); --bs-alert-border-color: var(--pp-red); }
+.alert-secondary { --bs-alert-color: var(--pp-slate-ink); --bs-alert-bg: var(--pp-slate-tint); --bs-alert-border-color: var(--pp-line-strong); }
+.pp-alert { box-shadow: var(--pp-shadow-sm); }
+
+.pp-rate-hint {
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--pp-line-strong);
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-surface-2);
+  color: var(--pp-body);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.pp-warning-note {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--pp-amber);
+  border-radius: 8px;
+  background: var(--pp-amber-tint);
+  color: var(--pp-amber-ink);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.pp-steps { color: var(--pp-body); font-size: 0.92rem; line-height: 1.55; text-align: left; }
+.pp-steps li { margin-bottom: 0.5rem; }
+.pp-steps li:last-child { margin-bottom: 0; }
+.pp-steps li::marker { color: var(--pp-teal); font-weight: 600; }
+
+.pp-eyebrow {
+  color: var(--pp-teal);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 11. Authentication pages ----------------------------------------------- */
+body.pp-auth {
+  background:
+    radial-gradient(circle at 12% 0%, var(--pp-auth-glow-1) 0%, transparent 55%),
+    radial-gradient(circle at 88% 12%, var(--pp-auth-glow-2) 0%, transparent 50%),
+    var(--pp-bg);
+}
+
+main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5rem, 5vw, 4rem); }
+.pp-auth-wrap { width: 100%; max-width: 27rem; margin-inline: auto; }
+.pp-auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.pp-auth-brand .pp-brand { font-size: 1.45rem; }
+
+.pp-auth-card {
+  padding: 2rem 1.75rem;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  background: var(--pp-surface);
+  box-shadow: var(--pp-shadow-lg);
+}
+
+.pp-auth-foot { margin-top: 1.25rem; color: var(--pp-muted); font-size: 0.9rem; text-align: center; }
+
+.pp-auth-note {
+  margin-top: 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--pp-surface-2);
+  color: var(--pp-body);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* Error pages reuse the auth column but are wider and left-aligned. */
+.pp-error-wrap { max-width: 34rem; }
+.pp-code {
+  margin: 0;
+  color: var(--pp-teal);
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-align: center;
+}
+
+/* 12. Administrator chrome ----------------------------------------------- */
+.pp-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--pp-indigo-line);
+  border-radius: var(--pp-radius);
+  background: var(--pp-indigo-tint);
+}
+
+.pp-admin-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--pp-indigo-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pp-admin-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+.pp-admin-link {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  color: var(--pp-indigo-ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pp-admin-link:hover { background: var(--pp-surface); color: var(--pp-indigo-ink); }
+.pp-admin-link.active { background: var(--pp-indigo); color: var(--pp-indigo-on); }
+
+/* 13. Empty states, notifications, request detail and footer ------------- */
+.pp-empty { padding: 2.25rem 1rem; color: var(--pp-muted); text-align: center; }
+
+.pp-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+  border-radius: 999px;
+  background: var(--pp-surface-2);
+  color: var(--pp-teal);
+}
+
+.pp-empty-title { margin-bottom: 0.35rem; color: var(--pp-ink); font-weight: 600; }
+/* Descriptions are sentences, so they align left even inside the centred
+   empty state; only the short title stays centred. */
+.pp-empty-text {
+  max-width: 30rem;
+  margin: 0 auto 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.pp-notifications { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+.pp-notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-surface);
+}
+
+.pp-notification-unread { border-color: var(--pp-teal-tint); background: var(--pp-teal-wash); }
+.pp-notification-dot { flex: none; width: 0.6rem; height: 0.6rem; margin-top: 0.45rem; border-radius: 50%; background: var(--pp-muted); }
+.pp-level-success { background: var(--pp-green); }
+.pp-level-warning { background: var(--pp-amber); }
+.pp-level-danger { background: var(--pp-red); }
+.pp-level-info { background: var(--pp-teal); }
+.pp-notification-body { flex: 1 1 auto; min-width: 0; }
+.pp-notification-text { margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+.pp-notification-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  color: var(--pp-muted);
+  font-size: 0.78rem;
+}
+
+.pp-notification-action { flex: none; }
+
+.pp-request-amount {
+  margin: 0;
+  color: var(--pp-ink);
+  font-size: 2.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Definition rows pair a short label with its value on one baseline.  The
+   child-combinator selectors keep this alignment winning over the generic
+   stacked definition list below. */
+.pp-detail-list--rows { display: grid; gap: 1rem; margin: 0; }
+.pp-detail-list--rows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.pp-detail-list--rows > div > dt { margin: 0; }
+.pp-detail-list--rows > div > dd { margin: 0; text-align: right; }
+.pp-detail-list--rows > .pp-detail-block { display: block; }
+.pp-detail-list--rows > .pp-detail-block > dd { margin-top: 0.35rem; text-align: left; }
+
+.pp-detail-list dt {
+  margin-bottom: 0.35rem;
+  color: var(--pp-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pp-detail-list dd { margin-bottom: 1rem; overflow-wrap: anywhere; }
+
+/* The primary response and the destructive one are kept at opposite ends. */
+.pp-request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.pp-request-actions .pp-request-primary { margin-inline-end: auto; }
+.pp-request-actions .pp-danger { margin-inline-start: 2rem; }
+
+.pp-footer { flex: none; border-top: 1px solid var(--pp-line); background: var(--pp-surface); }
+.pp-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.15rem;
+  color: var(--pp-muted);
+  font-size: 0.85rem;
+}
+
+.pp-footer p { margin: 0; }
+.pp-footer-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+
+/* 14. Responsive tweaks -------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .pp-navbar .navbar-collapse { padding-block: 0.75rem; }
+  .pp-navbar .nav-link { padding: 0.5rem 0.75rem; }
+  .pp-nav-actions { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--pp-line); }
+  .pp-user-btn { width: 100%; justify-content: flex-start; }
+  .pp-hero { padding: 1.5rem 1.25rem; }
+}
+
+@media (max-width: 575.98px) {
+  .pp-card { padding: 1.15rem; }
+  .pp-container { padding-inline: 1.15rem; }
+  .pp-stat { padding: 1rem 1.15rem; }
+  .pp-auth-card { padding: 1.5rem 1.15rem; }
+  .pp-detail-list dd { margin-bottom: 0.75rem; }
+  .pp-request-actions { flex-direction: column; align-items: stretch; }
+  .pp-request-actions .pp-danger { margin-inline-start: 0; }
+  /* On a phone the "mark as read" control would squeeze the message into a
+     narrow column, so the notification stacks: text first, action underneath,
+     sized to its label. */
+  .pp-notification { flex-wrap: wrap; }
+  .pp-notification-action { flex: 1 0 100%; margin-inline-start: 1.35rem; }
+  /* The reference is the least useful column on a phone; dropping it keeps the
+     date, counterparty, amount and note readable without sideways scrolling. */
+  .pp-ref-col { display: none; }
+}
+
+/* 15. Colour scheme --------------------------------------------------------
+   The application ships a single, light theme: `color-scheme: light` on :root
+   (section 1) keeps native controls - select menus, scrollbars, pickers - light
+   even when the operating system prefers dark, and the matching meta tag in
+   base.html tells the browser the same for its own chrome.  If a dark theme is
+   ever added, every colour already lives in a custom property, so it can be
+   introduced here without touching a single template. */

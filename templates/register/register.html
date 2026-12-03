@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create your account &middot; Peer-to-Peer{% endblock %}
+{% block body_class %}pp-auth{% endblock %}
+{% block main_class %}pp-auth-main{% endblock %}
+
+{% block content %}
+<div class="pp-auth-wrap">
+  <div class="pp-auth-brand">
+    <span class="pp-brand">
+      {% include "_brand_mark.html" with size=36 mark_id="pp-mark-auth" %}
+      <span>Peer-to-Peer</span>
+    </span>
+    <p class="pp-muted small mb-0">Send money, request money, keep track of every penny.</p>
+  </div>
+
+  <div class="pp-auth-card">
+    <h1 class="h3 mb-1">Create your account</h1>
+    <p class="pp-muted small mb-4">It takes a minute. Your email address is how other people pay you.</p>
+
+    {# RegistrationForm: username, names, unique email, currency and password. #}
+    <form method="post" action="{% url 'register:register' %}">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Create account</button>
+    </form>
+
+    <p class="pp-auth-foot mb-0">Already have an account? <a href="{% url 'register:login' %}">Sign in</a></p>
+  </div>
+
+  {# The opening balance is a fixed business rule: GBP 1,000 converted on registration. #}
+  <p class="pp-auth-note mb-0">
+    <strong>Opening balance.</strong> Every new account starts with &pound;1,000, converted into the
+    currency you choose here: about &pound;1,000, $1,270 or &euro;1,170 at our fixed rates.
+    Choose carefully &mdash; the currency is fixed once the account exists.
+  </p>
+</div>
+{% endblock %}

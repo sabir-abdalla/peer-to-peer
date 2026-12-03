@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}Administrator overview &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{% include "payapp/_admin_nav.html" %}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Administrator overview</h1>
+    <p class="pp-muted mb-0">Every account, every balance and every movement in the service.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'payapp:admin_register' %}">Register an administrator</a>
+</div>
+
+{# Money held per currency.  currency_totals fills in any missing currency. #}
+{% currency_totals totals as currency_rows %}
+<div class="row g-3 mb-4">
+  {% for code, amount in currency_rows %}
+    <div class="col-md-4">
+      <div class="pp-stat">
+        <p class="pp-stat-label">{{ code }} held by users</p>
+        <p class="pp-stat-value">{{ amount|money:code }}</p>
+        <p class="pp-stat-foot">Total balance of all {{ code }} accounts</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="pp-stat">
+      <p class="pp-stat-label">User accounts</p>
+      <p class="pp-stat-value">{{ accounts|length }}</p>
+      <p class="pp-stat-foot"><a href="{% url 'payapp:admin_users' %}">Manage user accounts</a></p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="pp-stat">
+      <p class="pp-stat-label">Transactions</p>
+      <p class="pp-stat-value">{{ transaction_count|default:"0" }}</p>
+      <p class="pp-stat-foot"><a href="{% url 'payapp:admin_transactions' %}">View all transactions</a></p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="pp-stat">
+      <p class="pp-stat-label">Pending requests</p>
+      <p class="pp-stat-value">{{ pending_request_count|default:"0" }}</p>
+      <p class="pp-stat-foot">Waiting for an answer</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="pp-stat">
+      <p class="pp-stat-label">Administrators</p>
+      <p class="pp-stat-value">{{ administrator_count|default:"0" }}</p>
+      <p class="pp-stat-foot">Accounts with staff rights</p>
+    </div>
+  </div>
+</div>
+
+<section class="pp-card">
+  <div class="pp-card-head">
+    <h2 class="pp-card-title">Latest transactions</h2>
+    <a class="pp-card-link" href="{% url 'payapp:admin_transactions' %}">View all transactions</a>
+  </div>
+  {% if recent_transactions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle pp-table">
+        <caption class="visually-hidden">The ten most recent transactions in the service</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Sender and recipient</th>
+            <th scope="col" class="text-end">Amount sent</th>
+            <th scope="col" class="text-end">Amount received</th>
+            <th scope="col" class="pp-ref-col">Reference</th>
+            <th scope="col">Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in recent_transactions %}
+            {% include "payapp/_transaction_row.html" with tx=tx direction="all" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="pp-empty">
+      <span class="pp-empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7h13l-3-3"></path>
+          <path d="M21 17H8l3 3"></path>
+        </svg>
+      </span>
+      <p class="pp-empty-title">No transactions yet</p>
+      <p class="pp-empty-text">As soon as a user sends money, the movement is listed here.</p>
+      <a class="btn btn-outline-primary" href="{% url 'payapp:admin_register' %}">Register an administrator</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

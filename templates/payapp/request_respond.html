@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load payapp_extras %}
+
+{% block title %}Payment request &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{# Alias the two currencies once: a missing object cannot break a filter argument. #}
+{% with req_currency=payment_request.currency balance_currency=account.currency %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="pp-card h-100">
+      <div class="pp-card-head">
+        <div>
+          <p class="pp-eyebrow mb-1">Payment request</p>
+          <h1 class="h3 mb-0">You have been asked for money</h1>
+        </div>
+        <span class="badge {{ payment_request.status|status_class }}">{{ payment_request.get_status_display }}</span>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-4">
+        <p class="pp-muted mb-0">
+          Requested by {{ payment_request.requester.full_name }}
+        </p>
+        <p class="pp-request-amount mb-0">
+          {{ payment_request.amount|money:req_currency }}<span class="pp-cur">{{ payment_request.currency }}</span>
+        </p>
+      </div>
+
+      {# Each label and value shares a baseline; the value is right-aligned. #}
+      <dl class="pp-detail-list pp-detail-list--rows">
+        <div>
+          <dt>Requester</dt>
+          <dd>{{ payment_request.requester.full_name }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ payment_request.requester.email }}</dd>
+        </div>
+        <div>
+          <dt>Requested on</dt>
+          <dd>{{ payment_request.created_at|date:"j F Y, H:i" }}</dd>
+        </div>
+        <div>
+          <dt>Request number</dt>
+          <dd>#{{ payment_request.pk }}</dd>
+        </div>
+        <div class="pp-detail-block">
+          <dt>Note from {{ payment_request.requester.full_name }}</dt>
+          <dd>
+            {% if payment_request.note %}
+              {{ payment_request.note }}
+            {% else %}
+              <span class="pp-muted">No note was left with this request.</span>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+
+      {% if payment_request.is_pending %}
+        <hr class="my-4">
+        {# Both answers post to the same URL; the view distinguishes them by ``action``. #}
+        <h2 class="h6 mb-2">What would you like to do?</h2>
+        <form method="post" action="{% url 'payapp:request_respond' payment_request.pk %}">
+          {% csrf_token %}
+          {# Paying is the primary action; declining is quiet and kept far away. #}
+          <div class="pp-request-actions">
+            <button type="submit" name="action" value="pay" class="btn btn-primary btn-lg pp-request-primary">
+              Pay {{ payment_request.amount|money:req_currency }} now
+            </button>
+            <button type="submit" name="action" value="reject" class="btn btn-link pp-danger">
+              Decline this request
+            </button>
+          </div>
+        </form>
+        <p class="pp-muted small mt-3 mb-0">
+          Paying moves the money immediately and cannot be undone. Declining tells
+          {{ payment_request.requester.full_name }} straight away. Either answer closes the request.
+        </p>
+      {% else %}
+        <div class="alert alert-secondary mt-4 mb-0" role="status">
+          This request has been {{ payment_request.get_status_display|lower }} and can no longer be
+          answered. Nothing further is needed from you.
+        </div>
+        <a class="btn btn-outline-primary mt-3" href="{% url 'payapp:transactions' %}#pane-requests-received">Back to your requests</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="pp-card h-100">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">{% if payment_request.is_pending %}If you pay{% else %}Your account{% endif %}</h2>
+      </div>
+      <dl class="pp-detail-list mb-3">
+        <dt>Your available balance</dt>
+        <dd class="pp-money">
+          {{ account.balance|money:balance_currency }}
+          <span class="pp-cur">{{ account.currency }}</span>
+        </dd>
+      </dl>
+      {% if payment_request.is_pending %}
+        <p class="pp-rate-hint mb-3">
+          <strong>Rates:</strong> {{ exchange_rate_hint }}.<br>
+          The money comes out of your {{ account.currency|default:"GBP" }} balance. If the requester's
+          account uses another currency, it is converted at these fixed rates so they receive exactly
+          {{ payment_request.amount|money:req_currency }} {{ payment_request.currency }}.
+        </p>
+        <p class="pp-muted small mb-0">
+          Paying from this page is the same as sending a payment yourself: immediate, final and
+          recorded in your transaction history.
+        </p>
+      {% else %}
+        <p class="pp-muted small mb-0">
+          This request is closed, so there is nothing to answer. Your balance has only changed if
+          you paid it.
+        </p>
+        <a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'payapp:transactions' %}">View your transactions</a>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

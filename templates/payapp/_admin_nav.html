@@ -1,0 +1,19 @@
+{# Administrator chrome, included at the top of every administrator page so    #}
+{# that it is always obvious that these screens expose every user's data.      #}
+{% with view=request.resolver_match.view_name %}
+<div class="pp-admin">
+  <span class="pp-admin-flag">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path>
+      <path d="M9 12l2 2 4-4"></path>
+    </svg>
+    Administrator
+  </span>
+  <nav class="pp-admin-nav" aria-label="Administrator sections">
+    <a class="pp-admin-link{% if view == 'payapp:admin_dashboard' %} active{% endif %}" href="{% url 'payapp:admin_dashboard' %}"{% if view == 'payapp:admin_dashboard' %} aria-current="page"{% endif %}>Overview</a>
+    <a class="pp-admin-link{% if view == 'payapp:admin_users' %} active{% endif %}" href="{% url 'payapp:admin_users' %}"{% if view == 'payapp:admin_users' %} aria-current="page"{% endif %}>User accounts</a>
+    <a class="pp-admin-link{% if view == 'payapp:admin_transactions' %} active{% endif %}" href="{% url 'payapp:admin_transactions' %}"{% if view == 'payapp:admin_transactions' %} aria-current="page"{% endif %}>All transactions</a>
+    <a class="pp-admin-link{% if view == 'payapp:admin_register' %} active{% endif %}" href="{% url 'payapp:admin_register' %}"{% if view == 'payapp:admin_register' %} aria-current="page"{% endif %}>Register administrator</a>
+  </nav>
+</div>
+{% endwith %}

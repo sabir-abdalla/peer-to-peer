@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register an administrator &middot; Peer-to-Peer{% endblock %}
+
+{% block content %}
+{% include "payapp/_admin_nav.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="pp-card">
+      <h1 class="h3 mb-1">Register a new administrator</h1>
+      <p class="pp-muted small mb-4">
+        Administrator accounts can see every user account and every transaction, and can create
+        further administrators.
+      </p>
+
+      {# AdminRegistrationForm sets is_staff and is_superuser on save. #}
+      <form method="post" action="{% url 'payapp:admin_register' %}">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-primary btn-lg" type="submit">Create administrator account</button>
+          <a class="btn btn-outline-secondary btn-lg" href="{% url 'payapp:admin_dashboard' %}">Go back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="pp-card">
+      <div class="pp-card-head">
+        <h2 class="pp-card-title">Before you create this account</h2>
+      </div>
+
+      <div class="alert alert-danger mb-3" role="alert">
+        <p class="fw-semibold mb-1">This account has full administrator rights.</p>
+        <p class="mb-0 small">
+          It can read every user's name, email address and balance, review every transaction, and
+          register more administrators. There is no lesser "staff" role in this service.
+        </p>
+      </div>
+
+      <ul class="pp-steps ps-3 mb-3">
+        <li class="mb-2">Only create administrators for people who genuinely need that access.</li>
+        <li class="mb-2">The new account signs in with the username and password you set here.</li>
+        <li class="mb-0">
+          A payment account is opened automatically, like any registration, in the currency you
+          choose below and with the standard opening balance.
+        </li>
+      </ul>
+
+      <p class="pp-muted small mb-0">
+        Administrator pages are marked with an <strong>Administrator</strong> banner, so it is
+        always clear when you are looking at data that is not your own.
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock %}
