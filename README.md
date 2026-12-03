@@ -8,6 +8,10 @@ happens to their account. Administrators can see every account and every
 transaction and can create further administrators. Currency conversion is
 provided by a separate REST resource with hard-coded rates.
 
+**Live demo:** <https://peer-to-peer-k9lp.onrender.com/webapps2026/> — the free
+hosting tier sleeps after 15 minutes of inactivity, so the first request can
+take about half a minute.
+
 The service is mounted at the context path **`/webapps2026`** — one setting,
 `CONTEXT_PATH` in `webapps2024/settings.py`, drives every URL, including the
 static files and the REST service.
