@@ -8,7 +8,7 @@ venv/
 *.log
 staticfiles/
 
-# Local database (recreated by `manage.py migrate`)
+# Local database 
 webapps.db
 webapps.db-journal
 webapps.db-wal
