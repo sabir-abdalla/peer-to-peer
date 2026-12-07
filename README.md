@@ -1,216 +1,106 @@
-# Peer-to-Peer — web-based payment service
+# Peer-to-Peer
 
-A multi-user, web-based payment service built with Django 5.2 for the
-*Web Applications* coursework. It is a deliberately simplified PayPal: registered
-users hold a single account in GB Pounds, US Dollars or Euros, send money to each
-other's registered e-mail addresses, request money, and track everything that
-happens to their account. Administrators can see every account and every
-transaction and can create further administrators. Currency conversion is
-provided by a separate REST resource with hard-coded rates.
+A multi-user payment service built with Django — a small, self-contained
+PayPal: accounts in **GBP, USD or EUR**, instant transfers between registered
+users, payment requests, notifications and an administrator console, with a REST
+currency-conversion service behind the exchange rates.
 
+**[Live demo](https://peer-to-peer-k9lp.onrender.com/webapps2026/)** · Django 5.2 · SQLite · Bootstrap 5
 
-All money is pretend: no bank account, card or payment network is ever contacted.
+![Dashboard](docs/screenshots/02-dashboard.png)
 
----
+## What it is
 
-## 1. Quick start
+The project is a complete web application rather than a prototype: users
+register, receive an opening balance of £1,000 (converted into the currency they
+choose), and move money between each other by e-mail address. Every transfer is
+recorded in a ledger and executed inside a single database transaction, so
+balances, ledger rows and notifications can never disagree. Administrators get a
+separate area to see every account and every payment, and to create further
+administrators.
 
-From this directory (the one containing `manage.py`):
+All money is pretend — no bank account, card or payment network is connected.
+
+## What it does
+
+- **Accounts** — register with a name, unique e-mail and a currency; the opening
+  balance arrives converted at the fixed rates (GBP 1,000 · USD 1,270 · EUR 1,170).
+- **Instant payments** — pay any registered e-mail address. The sender is debited
+  and the recipient credited in their own currency, atomically, with the rate
+  stored on the ledger row.
+- **Payment requests** — ask someone for money; they can pay it or decline, and
+  both parties are notified.
+- **History and notifications** — payments sent, received, requested and answered,
+  with balances, notes, references and per-user notifications.
+- **Administration** — every account (searchable), every transaction and every
+  request, plus creating new administrators.
+- **Currency conversion REST service** — `GET /webapps2026/conversion/GBP/USD/100/`
+  returns the rate and converted amount; the business logic calls it over HTTP.
+
+<p align="center">
+  <img src="docs/screenshots/03-send-money.png" width="49%" alt="Send money">
+  <img src="docs/screenshots/04-transactions.png" width="49%" alt="Transaction history">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/06-payment-request.png" width="49%" alt="Payment request">
+  <img src="docs/screenshots/07-admin-overview.png" width="49%" alt="Administrator overview">
+</p>
+
+## Quick start
+
+Requires Python 3.11+.
 
 ```bash
-python -m venv .venv                      # already created in this copy
-.venv\Scripts\activate                    # Windows;  source .venv/bin/activate elsewhere
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-python manage.py migrate                  # creates webapps.db and the admin1 account
-python manage.py seed_demo_data           # optional: four demo users and a payment history
-python manage.py runserver                # http://127.0.0.1:8000/webapps2026/
+python manage.py migrate        # creates webapps.db and the admin1 account
+python manage.py seed_demo_data # optional: four demo users with a payment history
+python manage.py runserver
 ```
 
-For the HTTPS deployment (what the brief requires), generate a local
-certificate once and serve over TLS:
+Open **http://127.0.0.1:8000/webapps2026/** and sign in:
+
+| Account | Password | Role |
+|---|---|---|
+| `admin1` | `admin1` | administrator |
+| `alice` / `bob` / `carol` / `dave` | `PeerToPeer123` | users (GBP / USD / EUR / GBP) |
+
+For HTTPS locally, generate a certificate once and use Django's TLS server:
 
 ```bash
 python scripts/make_dev_certificate.py
-python manage.py runhttps                 # https://127.0.0.1:8443/webapps2026/
+python manage.py runhttps        # https://127.0.0.1:8443/webapps2026/
 ```
 
-The browser will warn about the self-signed certificate; that is expected for a
-local demonstration certificate.
-
-### Deploying it
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sabir-abdalla/peer-to-peer)
-
-The repository is ready to deploy: `render.yaml` (one-click Render blueprint),
-`build.sh`/`start.sh`, a `Procfile`, WhiteNoise for static files and gunicorn as
-the server. GitHub Pages cannot host this application — it serves static files
-only, while Django needs a Python process — so GitHub stores the code and the
-host runs it. Full instructions, including Railway, Fly.io and PythonAnywhere,
-are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-
-### Accounts
-
-| Who | Username / password | Currency |
-|---|---|---|
-| Administrator (created by `migrate`) | `admin1` / `admin1` | GBP |
-| Demo user | `alice` / `PeerToPeer123` | GBP |
-| Demo user | `bob` / `PeerToPeer123` | USD |
-| Demo user | `carol` / `PeerToPeer123` | EUR |
-| Demo user | `dave` / `PeerToPeer123` | GBP |
-
-`seed_demo_data` also creates four payments in both directions, two pending
-payment requests, one rejected request and one paid request, so every page has
-realistic content. Use `--reset` to recreate the dataset.
-
-New users always start with the £1,000.00 baseline converted into their chosen
-currency at the fixed rates below: £1,000.00 (GBP), $1,270.00 (USD) or
-€1,170.00 (EUR).
-
----
-
-## 2. What the application does
-
-**Registration and accounts**
-* Sign-up collects username, first name, last name, unique e-mail address,
-  password and account currency; the account is opened automatically with the
-  converted opening balance.
-* Login, logout (POST-only) and session management use Django's authentication
-  framework; every other page requires a session.
-
-**Payments**
-* *Send money* to a registered e-mail address. The payment is immediate and is
-  executed inside one database transaction: both balances, the ledger row and
-  the notifications commit together or not at all.
-* Insufficient funds, unknown recipients, self-payments and malformed amounts
-  are rejected before any balance changes.
-* Cross-currency payments are converted by the REST service; the ledger keeps
-  both the debited amount (sender's currency) and the credited amount
-  (recipient's currency) together with the rate that was applied.
-
-**Payment requests**
-* *Request money* from another registered user, who sees it on their dashboard,
-  in their notifications and in a dedicated request page.
-* The person asked can pay it (the requested amount is what the requester
-  receives, in the requester's currency) or decline it. Either way the requester
-  is notified and the request is closed.
-
-**History and notifications**
-* A transaction page shows payments sent, payments received, requests sent and
-  requests received, with dates, counterparties, amounts, converted amounts,
-  references and notes.
-* Every payment, request, rejection and settlement produces a notification with
-  its own read/unread state.
-
-**Administration**
-* The administrator overview shows money held per currency, account counts,
-  pending requests and the latest movements.
-* All user accounts (with search), all transactions and all payment requests are
-  visible to administrators only.
-* Administrators create new administrators from a dedicated page; ordinary
-  users cannot reach any administrator URL (403) and anonymous visitors are sent
-  to the login page.
-
-### Interface
-
-The pages are built with Bootstrap 5.3 (vendored in `static/vendor`, so the
-service works offline) and crispy forms on top of a small design system in
-`static/css/app.css`:
-
-* money is right-aligned with tabular figures, dates and references use a mono
-  treatment, and every column header is sentence case;
-* each semantic colour has exactly one hue (teal for primary actions, indigo for
-  administration, amber for pending, red for money out and destructive actions);
-* every field has a visible label with an example placeholder, every empty state
-  offers the next action, and destructive controls sit away from the primary one;
-* the interface is a single light theme: `color-scheme: light` (and the matching
-  meta tag) keeps native controls, scrollbars and pickers light even when the
-  operating system prefers dark.
-
-Screenshots of the main pages are in `docs/screenshots/`.
-
----
-
-## 3. The currency conversion REST service
-
-A separate, stateless resource with hard-coded rates in `restapi/rates.py`:
-
-| Rate | Value |
-|---|---|
-| £1 → USD | 1.27 |
-| £1 → EUR | 1.17 |
-| every other pair | derived from those two |
-
-Only `GET` is accepted.
+## Project layout
 
 ```
-GET /webapps2026/conversion/GBP/USD/100/
-200 {"currency1": "GBP", "currency2": "USD", "rate": "1.27000000",
-     "amount": "100.00", "converted_amount": "127.00"}
-
-GET /webapps2026/conversion/GBP/USD/
-200 {"currency1": "GBP", "currency2": "USD", "rate": "1.27000000"}
-
-GET /webapps2026/conversion/GBP/CHF/100/
-400 {"error": "Unsupported currency: CHF.",
-     "supported_currencies": ["GBP", "USD", "EUR"]}
-
-POST /webapps2026/conversion/GBP/USD/100/
-405 {"error": "Only GET is allowed."}
+webapps2024/          Django project (settings, URLs, middleware, money helpers)
+├── templates/        one base layout, auth, payment, request, admin and error pages
+├── static/           stylesheet, vendored Bootstrap 5.3
+├── register/         User, Account, registration/login/logout, access control
+├── payapp/           Transaction, PaymentRequest, Notification, services, views
+├── restapi/          conversion view, hard-coded rates, HTTP client
+└── docs/             REST API reference, deployment guide, screenshots
 ```
 
-Amounts and rates are serialised as decimal **strings**, so no floating-point
-rounding can occur. Currency codes are case-insensitive.
+Money movement lives in `payapp/services.py` (locking, conversion, ledger,
+notifications), so the views stay thin and every path that changes a balance is
+transactional.
 
-The business logic reaches the service over HTTP through `restapi/client.py`
-(you can see the `GET /webapps2026/conversion/...` request in the server log
-while a registration or payment is processed). If the service is unreachable the
-client logs a warning and falls back to the same hard-coded table after a short
-circuit-breaker delay, so a payment is never lost because a peripheral service
-is down. Full details are in `docs/REST_API.md`.
+## Tests and checks
 
----
+```bash
+python manage.py test          # 120 tests: payments, access control, security, REST
+python manage.py check
+```
 
+## Deployment
 
-## 3. Data model
-
-* **User** — custom Django user; `email` is unique and is the identifier used to
-  address payments; `is_staff` marks administrators.
-* **Account** — one per user (`OneToOneField`), currency fixed at registration,
-  two-decimal balance with a database `CHECK (balance >= 0)` constraint.
-* **Transaction** — immutable ledger row: sender, recipient, amount and currency
-  of the debit, converted amount and currency of the credit, rate, note,
-  reference, timestamp.
-* **PaymentRequest** — requester, target, amount and currency, note, status
-  (`PENDING`/`PAID`/`REJECTED`/`CANCELLED`), link to the settling transaction.
-* **Notification** — per-user message with level, optional link and read flag.
-
-The opening balance and the `admin1` administrator are created by data
-migrations, so a fresh `python manage.py migrate` produces a working,
-specification-compliant system with no manual steps.
-
----
-
-## 4. Security
-
-| Concern | How it is addressed |
-|---|---|
-| Authentication | Django `auth` with hashed passwords and password validators; registration, login and POST-only logout |
-| Access control | `login_required` on every user page; `register.decorators.admin_required` on every administrator page (403 for signed-in non-staff, redirect for anonymous); every queryset is filtered by the signed-in user |
-| HTTPS | `python manage.py runhttps` serves TLS 1.2+; with the HTTPS posture enabled, `SECURE_SSL_REDIRECT`, secure session/CSRF cookies, HSTS and `SECURE_PROXY_SSL_HEADER` are all set |
-| CSRF | `CsrfViewMiddleware`, `{% csrf_token %}` in every form, POST-only state changes, `SameSite=Lax` cookies; a custom 403 page explains an expired token |
-| XSS | Autoescaping everywhere, no `|safe`/`mark_safe` on user data, and a strict Content-Security-Policy (`script-src 'self'`, no inline scripts) |
-| SQL injection | Django ORM only — no raw SQL, no string-built queries |
-| Clickjacking | `X-Frame-Options: DENY` plus `frame-ancestors 'none'` in the CSP |
-| Seeded administrator | `admin1/admin1` exists after a fresh `migrate`, as the brief requires; a public deployment replaces that password with `ADMIN_PASSWORD` (see `start.sh`) |
-| Session hardening | HttpOnly session cookie, rotating session key on login, eight-hour lifetime |
-| Defence in depth | `nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Permitted-Cross-Domain-Policies: none` |
-
-`WEBAPPS_HTTPS=1` (or `manage.py runhttps`) switches the application into its
-HTTPS-only posture. It stays off for plain `runserver` so that development and
-automated tests do not redirect to a TLS port that is not listening.
-
----
-
-
+`render.yaml`, `build.sh` and `start.sh` deploy the app to Render in one click
+(gunicorn + WhiteNoise, HTTPS, migrated database, demo data seeded). Railway,
+Fly.io and PythonAnywhere are covered in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**;
+the conversion resource is documented in **[docs/REST_API.md](docs/REST_API.md)**.
