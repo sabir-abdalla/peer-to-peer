@@ -75,21 +75,19 @@ python scripts/make_dev_certificate.py
 python manage.py runhttps        # https://127.0.0.1:8443/webapps2026/
 ```
 
-## Project layout
+## Security
 
-```
-webapps2024/          Django project (settings, URLs, middleware, money helpers)
-├── templates/        one base layout, auth, payment, request, admin and error pages
-├── static/           stylesheet, vendored Bootstrap 5.3
-├── register/         User, Account, registration/login/logout, access control
-├── payapp/           Transaction, PaymentRequest, Notification, services, views
-├── restapi/          conversion view, hard-coded rates, HTTP client
-└── docs/             REST API reference, deployment guide, screenshots
-```
-
-Money movement lives in `payapp/services.py` (locking, conversion, ledger,
-notifications), so the views stay thin and every path that changes a balance is
-transactional.
+| Protection | How it is implemented |
+|---|---|
+| Authentication | Django's auth framework with PBKDF2-hashed passwords and password validators; login, POST-only logout, eight-hour sessions |
+| Access control | `login_required` on every user page; staff-only administrator views (403 for other users); every query filtered to the signed-in account; another user's payment request returns 404 |
+| CSRF | CSRF middleware and a token in every form, `SameSite=Lax` cookies, POST-only state changes, a dedicated "page expired" error page |
+| XSS | Automatic escaping everywhere, no `\|safe` or `mark_safe` on user data, and a strict Content-Security-Policy (`script-src 'self'`, no inline scripts) |
+| SQL injection | Django ORM only — no raw SQL or string-built queries; the test suite exercises injection payloads in the administrator search |
+| Clickjacking | `X-Frame-Options: DENY` plus `frame-ancestors 'none'` in the CSP |
+| Transport | TLS with `runhttps`; HSTS, `Secure` + `HttpOnly` session cookies and SSL redirect when the HTTPS posture is enabled |
+| Money integrity | each transfer runs in one transaction with row locks, database `CHECK` constraints keep balances non-negative, and the ledger is append-only |
+| Secrets | `SECRET_KEY` comes from the environment; no credentials or keys are committed, and the demo administrator password is replaced on deployment |
 
 ## Tests and checks
 
