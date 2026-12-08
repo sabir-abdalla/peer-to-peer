@@ -1,32 +1,3 @@
-"""
-Payment business logic: the ACID heart of the service.
-
-Every operation that moves money lives here rather than in a view, so the
-atomicity, locking and notification rules are written once and can be tested
-without going through the web layer.  Both public operations run inside
-Django's :func:`~django.db.transaction.atomic` block, which means that either
-the balance updates *and* the ledger row *and* the notifications are all
-committed, or nothing at all is.
-
-Locking strategy
-----------------
-A transfer touches two account rows.  If two users pay each other at the same
-moment, two transactions could otherwise take the same two row locks in the
-opposite order and deadlock.  :func:`execute_payment` therefore selects both
-accounts with ``select_for_update()`` and orders the query by the users'
-primary keys, so every transfer in the system acquires row locks in the same
-deterministic order.  The accounts are re-read from the database *after* the
-locks are taken, which also prevents a lost update caused by a stale
-``User.balance`` value cached on an object earlier in the request.
-
-Currency conversion
--------------------
-The specification requires conversion to happen through the REST service, so
-the business layer always calls :mod:`restapi.client` rather than doing the
-arithmetic itself.  That module talks HTTP to the conversion service and
-falls back to the same hard-coded rate table when the service is unavailable.
-"""
-
 from __future__ import annotations
 
 from decimal import Decimal
@@ -49,12 +20,6 @@ __all__ = [
 
 
 class PaymentError(Exception):
-    """
-    A payment could not be completed.
-
-    The message is deliberately user-safe: views show it verbatim in a flash
-    message, so it must never contain internal identifiers, SQL or tracebacks.
-    """
 
 
 def create_notification(
@@ -63,17 +28,7 @@ def create_notification(
     level: str = "info",
     url: str = "",
 ) -> Notification:
-    """
-    Create one notification for ``user`` and return it.
 
-    Args:
-        user: The recipient of the notification.
-        message: Short human-readable text (truncated to the field length).
-        level: One of the :class:`~payapp.models.Notification.Level` values;
-            an unknown value falls back to ``info`` rather than raising, so a
-            typo in a notification can never abort a payment.
-        url: Optional relative URL the notification links to.
-    """
     valid_levels = {choice for choice in Notification.Level.values}
     if level not in valid_levels:
         level = Notification.Level.INFO
@@ -86,16 +41,6 @@ def create_notification(
 
 
 def _locked_accounts_for(sender: User, recipient: User) -> dict[int, Account]:
-    """
-    Lock and return both parties' accounts, keyed by user id.
-
-    The rows are locked with ``select_for_update()`` in ascending user-pk
-    order.  A consistent order is what prevents the classic deadlock in which
-    A→B locks A then B while B→A locks B then A.
-
-    Raises:
-        PaymentError: if either account is missing.
-    """
     user_ids = sorted({sender.pk, recipient.pk})
     accounts = {
         account.user_id: account
@@ -119,34 +64,6 @@ def execute_payment(
     *,
     credited_amount: Decimal | None = None,
 ) -> Transaction:
-    """
-    Transfer ``amount`` from ``sender`` to ``recipient`` and record it.
-
-    ``amount`` is expressed in the sender's currency; the recipient is
-    credited the converted amount in their own currency.  The row is locked
-    and re-read before the balance check, so two concurrent payments can never
-    both spend the same money.
-
-    Args:
-        sender: User paying the money.
-        recipient: User receiving the money.
-        amount: Positive amount in the sender's currency.
-        note: Optional message stored on the ledger row.
-        credited_amount: Normally ``None``, in which case the credited amount
-            is obtained from the conversion service.  Payment-request
-            settlement passes the requested amount here so the requester
-            receives *exactly* what was asked for, even when rounding the
-            actor's equivalent debit would otherwise move the credited figure
-            by a penny.
-
-    Returns:
-        The committed :class:`~payapp.models.Transaction` row.
-
-    Raises:
-        PaymentError: If the sender and recipient are the same person, the
-            amount is not a positive two-decimal value, the sender cannot
-            afford it, or the conversion fails.
-    """
     if sender.pk is None or recipient.pk is None:
         raise PaymentError("Both accounts must exist before a payment can be made.")
     if sender.pk == recipient.pk:
@@ -161,7 +78,7 @@ def execute_payment(
     sender_account = locked[sender.pk]
     recipient_account = locked[recipient.pk]
 
-    # Authoritative balance check: the account row was just read under lock.
+
     if value > sender_account.balance:
         raise PaymentError(
             "Insufficient funds: your available balance is "
@@ -186,8 +103,6 @@ def execute_payment(
             "The amount is too small to convert into the recipient's currency."
         )
 
-    # Both balances are changed in memory first, then persisted in the same
-    # atomic block as the ledger row below.
     sender_account.debit(value)
     recipient_account.credit(credited)
     sender_account.save(update_fields=["balance"])
@@ -204,8 +119,6 @@ def execute_payment(
         note=(note or "").strip()[:255],
     )
 
-    # Notifications are part of the same transaction: if anything above rolls
-    # back, the users are never told about a payment that did not happen.
     create_notification(
         sender,
         f"You sent {format_money(value, sender_account.currency)} to "
@@ -229,34 +142,6 @@ def respond_to_request(
     actor: User,
     action: str,
 ) -> PaymentRequest:
-    """
-    Pay or reject a pending payment request on behalf of its target.
-
-    Only the request's target may respond, and only while the request is
-    pending.  The request row itself is locked so that a double-click or two
-    open tabs cannot settle the same request twice.
-
-    For ``action="pay"`` the amount is fixed in the *requester's* currency:
-    the actor pays the equivalent in their own currency (obtained from the
-    conversion service, e.g. 100 GBP requested from a USD account costs
-    127.00 USD), while the requester is credited exactly the requested
-    amount.  The normal :func:`execute_payment` path handles the debit,
-    credit, ledger row, locking and payment notifications.
-
-    Args:
-        payment_request: The request being answered.
-        actor: The signed-in user attempting to respond.
-        action: ``"pay"`` or ``"reject"`` (case-insensitive).
-
-    Returns:
-        The updated request, with ``status`` set to ``PAID`` or ``REJECTED``
-        and, for a payment, ``settled_transaction`` linked.
-
-    Raises:
-        PaymentError: If the actor is not the target, the request is no longer
-            pending, the action is unrecognised, the actor cannot afford the
-            equivalent amount, or the conversion/payment fails.
-    """
     try:
         request_row = (
             PaymentRequest.objects.select_for_update()
@@ -291,8 +176,6 @@ def respond_to_request(
     if normalized_action != "pay":
         raise PaymentError("Choose whether to pay or reject this request.")
 
-    # Read the actor's currency and balance fresh; the User instance may have
-    # been loaded earlier in the request and its related account cached.
     actor_details = (
         Account.objects.filter(user=actor).values("currency", "balance").first()
     )
