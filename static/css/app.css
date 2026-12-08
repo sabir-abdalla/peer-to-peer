@@ -1,23 +1,8 @@
-/* ==========================================================================
-   Peer-to-Peer — application stylesheet
-   --------------------------------------------------------------------------
-   Bootstrap 5.3 supplies the grid and every component; this file adds the
-   Peer-to-Peer look on top of it.
-
-   Section 1 declares the palette.  Each semantic colour has exactly one hue
-   and the few tones of that hue the design needs (a tint for surfaces, an ink
-   for text on the tint, a hover for solid fills, and the text colour that sits
-   on the solid fill).  Every component rule below reads its colours from those
-   tokens, never from a literal, so section 15 can swap the whole palette for
-   dark mode by re-declaring the tokens and patching the handful of Bootstrap
-   defaults that bake a light value into the compiled CSS.
-   ========================================================================== */
-
-/* 1. Design tokens ------------------------------------------------------- */
+/* 1. design tokens  */
 :root {
   color-scheme: light;
 
-  /* Blue-tinted greys: headings, body, meta, rules and surfaces. */
+  /* blue-tinted greys: headings, body, meta, rules and surfaces */
   --pp-ink: #0f172a;
   --pp-body: #334155;
   --pp-muted: #64748b;
@@ -29,7 +14,7 @@
   --pp-field-bg: #ffffff;
   --pp-nav-bg: rgba(255, 255, 255, 0.9);
 
-  /* Teal — primary actions, links, active navigation. */
+  /* teal — primary actions, links, active navigation */
   --pp-teal: #0f766e;
   --pp-teal-hover: #115e59;
   --pp-teal-tint: #ccfbf1;
@@ -37,28 +22,28 @@
   --pp-teal-ink: #115e59;
   --pp-teal-on: #f0fdfa;
 
-  /* Green — money received, success. */
+  /* green — money received, success */
   --pp-green: #15803d;
   --pp-green-hover: #166534;
   --pp-green-tint: #dcfce7;
   --pp-green-ink: #166534;
   --pp-green-on: #f0fdf4;
 
-  /* Amber — warnings, pending states. */
+  /* amber — warnings, pending states */
   --pp-amber: #b45309;
   --pp-amber-hover: #92400e;
   --pp-amber-tint: #fef3c7;
   --pp-amber-ink: #92400e;
   --pp-amber-on: #fffbeb;
 
-  /* Red — money sent, destructive actions, errors. */
+  /* red — money sent, destructive actions, errors */
   --pp-red: #b91c1c;
   --pp-red-hover: #991b1b;
   --pp-red-tint: #fee2e2;
   --pp-red-ink: #991b1b;
   --pp-red-on: #fef2f2;
 
-  /* Indigo — administrator chrome. */
+  /* indigo — administrator chrome */
   --pp-indigo: #4338ca;
   --pp-indigo-hover: #3730a3;
   --pp-indigo-tint: #e0e7ff;
@@ -66,11 +51,11 @@
   --pp-indigo-ink: #3730a3;
   --pp-indigo-on: #eef2ff;
 
-  /* Slate — neutral chips and secondary badges. */
+  /* slate — neutral chips and secondary badges */
   --pp-slate-tint: #f1f5f9;
   --pp-slate-ink: #475569;
 
-  /* Dashboard hero: a dark teal-to-indigo surface with tinted text on it. */
+  /* dashboard hero */
   --pp-hero-start: #053b3c;
   --pp-hero-mid: #0b3f46;
   --pp-hero-end: #1e1b4b;
@@ -82,7 +67,7 @@
   --pp-hero-cta-bg: #eafaf7;
   --pp-hero-cta-ink: #05302f;
 
-  /* Shape, layered shadows, focus rings and the auth backdrop. */
+  /* shape, layered shadows, focus rings and the auth backdrop */
   --pp-radius: 16px;
   --pp-radius-sm: 12px;
   --pp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.12);
@@ -95,7 +80,7 @@
   --pp-auth-glow-1: #e4f4f1;
   --pp-auth-glow-2: #e6e6fb;
 
-  /* Bootstrap runtime hooks: components inherit the palette from here. */
+  /* bootstrap runtime hooks */
   --bs-body-color: var(--pp-body);
   --bs-body-color-rgb: 51, 65, 85;
   --bs-body-bg: var(--pp-bg);
@@ -119,10 +104,7 @@
   --bs-form-valid-color: var(--pp-green);
 }
 
-/* 2. Base layout and typography ------------------------------------------
-   Headlines are tight and slightly tracked in; body copy stays at regular
-   weight.  New sections get 2.25rem of space above the heading, headings
-   inside a card 1.5rem, while the first heading on a page stays tight. */
+/* 2. base layout and typography  */
 body.pp-body {
   display: flex;
   flex-direction: column;
@@ -132,7 +114,7 @@ body.pp-body {
 
 main.pp-main { flex: 1 0 auto; padding-block: 1.75rem 3rem; }
 
-/* The gutter belongs to the container so no text ever touches a card edge. */
+
 .pp-container {
   max-width: 1140px;
   padding-inline: clamp(1.15rem, 4vw, 2.5rem);
@@ -171,8 +153,7 @@ a { text-underline-offset: 2px; }
 
 .pp-skip-link:focus { left: 0; }
 
-/* 3. Buttons ---------------------------------------------------------------
-   Horizontal padding is generous so a short label still fills its button. */
+/* 3. buttons  */
 .btn {
   --bs-btn-padding-x: 1.25rem;
   --bs-btn-padding-y: 0.55rem;
@@ -236,16 +217,13 @@ a { text-underline-offset: 2px; }
   --bs-btn-font-weight: 500;
 }
 
-/* Quiet destructive action: the red hue without a filled button. */
+
 .pp-danger { color: var(--pp-red); text-decoration: none; }
 .pp-danger:hover, .pp-danger:focus-visible { color: var(--pp-red-hover); text-decoration: underline; }
-
-/* Landing-page CTA: the single dominant action on the auth card. */
 .pp-auth-card .btn-lg { padding-block: 0.95rem; font-size: 1.06rem; font-weight: 600; }
-/* Slightly larger hit area for the navbar call to action. */
 .pp-nav-cta { --bs-btn-padding-x: 1.4rem; --bs-btn-padding-y: 0.6rem; }
 
-/* 4. Navigation ---------------------------------------------------------- */
+/* 4. navigation */
 .pp-navbar {
   position: sticky;
   top: 0;
@@ -267,8 +245,6 @@ a { text-underline-offset: 2px; }
 
 .pp-brand:hover { color: var(--pp-teal); }
 .pp-mark { flex: none; border-radius: 9px; box-shadow: var(--pp-mark-shadow); }
-/* The toggler's border and focus ring are Bootstrap values; point them at the
-   palette so they match in both themes. */
 .pp-navbar .navbar { --bs-navbar-toggler-border-color: var(--pp-line); }
 .navbar-toggler:focus { box-shadow: var(--pp-ring); }
 .pp-nav-links { gap: 0.15rem; }
@@ -361,11 +337,10 @@ a { text-underline-offset: 2px; }
 .pp-dropdown .dropdown-item.pp-danger { color: var(--pp-red); }
 .pp-dropdown .dropdown-item.pp-danger:hover,
 .pp-dropdown .dropdown-item.pp-danger:focus { background: var(--pp-red-tint); color: var(--pp-red-ink); }
-/* The sign-out form is a normal dropdown row, not a stretched button. */
 .pp-dropdown form { margin: 0; }
 .pp-dropdown form .dropdown-item { width: 100%; text-align: left; background: none; border: 0; }
 
-/* 5. Dashboard hero ------------------------------------------------------ */
+/* 5. dashboard hero */
 .pp-hero {
   position: relative;
   overflow: hidden;
@@ -420,7 +395,6 @@ a { text-underline-offset: 2px; }
 .pp-hero-link:hover { color: var(--pp-hero-muted); }
 .pp-hero-stats { display: grid; gap: 0.6rem; margin: 0; }
 
-/* Label and figure share a baseline; the figure is right-aligned. */
 .pp-hero-stat {
   display: flex;
   flex-wrap: wrap;
@@ -467,9 +441,6 @@ a { text-underline-offset: 2px; }
   --bs-btn-active-border-color: var(--pp-hero-text);
 }
 
-/* 6. Cards and statistics ------------------------------------------------ */
-/* Cards do not stretch by default (stacked cards must not fill a column); the
-   templates add Bootstrap's .h-100 only where two cards sit side by side. */
 .pp-card {
   padding: 1.5rem 1.75rem;
   border: 1px solid var(--pp-line);
@@ -478,7 +449,7 @@ a { text-underline-offset: 2px; }
   box-shadow: var(--pp-shadow);
 }
 
-/* Let table wrappers shrink inside grid columns instead of widening the page. */
+
 .row > * { min-width: 0; }
 
 .pp-card-head {
@@ -493,8 +464,6 @@ a { text-underline-offset: 2px; }
 .pp-card-title { margin: 0; font-size: 1.02rem; font-weight: 600; }
 .pp-card-link { font-size: 0.87rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 
-/* A statistic is a label, a right-aligned figure on the same baseline, and a
-   footnote underneath. */
 .pp-stat {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -534,7 +503,7 @@ a { text-underline-offset: 2px; }
   font-size: 0.85rem;
 }
 
-/* 7. Money, currency badges and status ----------------------------------- */
+/* 7. money, currency badges and status  */
 .pp-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pp-amount { font-weight: 500; }
 .pp-sent { color: var(--pp-red) !important; }
@@ -577,7 +546,7 @@ a { text-underline-offset: 2px; }
 }
 
 /* Bootstrap's colour badges are re-pointed at the single hues so a "pending"
-   badge, a declined amount and a warning alert can never disagree. */
+   badge, a declined amount and a warning alert can never disagree */
 .text-bg-warning { background-color: var(--pp-amber-tint) !important; color: var(--pp-amber-ink) !important; }
 .text-bg-success { background-color: var(--pp-green-tint) !important; color: var(--pp-green-ink) !important; }
 .text-bg-danger { background-color: var(--pp-red-tint) !important; color: var(--pp-red-ink) !important; }
@@ -585,7 +554,7 @@ a { text-underline-offset: 2px; }
 .text-bg-secondary { background-color: var(--pp-slate-tint) !important; color: var(--pp-slate-ink) !important; }
 .badge { font-weight: 600; letter-spacing: 0.01em; padding: 0.4em 0.65em; }
 
-/* 8. Tables -------------------------------------------------------------- */
+/* 8. tables */
 .pp-table {
   --bs-table-color: var(--pp-body);
   --bs-table-bg: transparent;
@@ -606,8 +575,6 @@ a { text-underline-offset: 2px; }
   white-space: nowrap;
 }
 
-/* ``align-middle`` on the table element would otherwise win over the rule
-   above; header cells keep their baseline alignment. */
 .pp-table.align-middle thead th { vertical-align: baseline; }
 .pp-table tbody td { padding-block: 0.75rem; border-color: var(--pp-line); vertical-align: middle; }
 .pp-table tbody tr:last-child td { border-bottom: 0; }
@@ -618,7 +585,7 @@ a { text-underline-offset: 2px; }
 .pp-party-arrow { margin-right: 0.15rem; font-weight: 600; }
 .pp-note { min-width: 8rem; max-width: 18rem; color: var(--pp-body); font-size: 0.9rem; overflow-wrap: anywhere; }
 
-/* 9. Tabs ---------------------------------------------------------------- */
+/* 9. tabs */
 .pp-tabs { gap: 0.25rem; border-bottom: 1px solid var(--pp-line); }
 
 .pp-tabs .nav-link {
@@ -646,7 +613,7 @@ a { text-underline-offset: 2px; }
 
 .pp-tabs .nav-link.active .pp-tab-count { background: var(--pp-teal-tint); color: var(--pp-teal-ink); }
 
-/* 10. Forms and feedback ------------------------------------------------- */
+/* 10. forms and feedback*/
 .pp-form-card { max-width: 34rem; }
 .form-label { margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
 
@@ -714,7 +681,7 @@ a { text-underline-offset: 2px; }
   text-transform: uppercase;
 }
 
-/* 11. Authentication pages ----------------------------------------------- */
+/* 11. authentication pages */
 body.pp-auth {
   background:
     radial-gradient(circle at 12% 0%, var(--pp-auth-glow-1) 0%, transparent 55%),
@@ -756,7 +723,7 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
   text-align: left;
 }
 
-/* Error pages reuse the auth column but are wider and left-aligned. */
+/* error pages reuse the auth column but are wider and left-aligned. */
 .pp-error-wrap { max-width: 34rem; }
 .pp-code {
   margin: 0;
@@ -768,7 +735,7 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
   text-align: center;
 }
 
-/* 12. Administrator chrome ----------------------------------------------- */
+/* 12. administrator chrome */
 .pp-admin {
   display: flex;
   flex-wrap: wrap;
@@ -807,7 +774,7 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
 .pp-admin-link:hover { background: var(--pp-surface); color: var(--pp-indigo-ink); }
 .pp-admin-link.active { background: var(--pp-indigo); color: var(--pp-indigo-on); }
 
-/* 13. Empty states, notifications, request detail and footer ------------- */
+/* 13. empty states, notifications, request detail and footer */
 .pp-empty { padding: 2.25rem 1rem; color: var(--pp-muted); text-align: center; }
 
 .pp-empty-icon {
@@ -823,8 +790,6 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
 }
 
 .pp-empty-title { margin-bottom: 0.35rem; color: var(--pp-ink); font-weight: 600; }
-/* Descriptions are sentences, so they align left even inside the centred
-   empty state; only the short title stays centred. */
 .pp-empty-text {
   max-width: 30rem;
   margin: 0 auto 1.25rem;
@@ -874,9 +839,6 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
   text-align: right;
 }
 
-/* Definition rows pair a short label with its value on one baseline.  The
-   child-combinator selectors keep this alignment winning over the generic
-   stacked definition list below. */
 .pp-detail-list--rows { display: grid; gap: 1rem; margin: 0; }
 .pp-detail-list--rows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
 .pp-detail-list--rows > div > dt { margin: 0; }
@@ -895,7 +857,6 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
 
 .pp-detail-list dd { margin-bottom: 1rem; overflow-wrap: anywhere; }
 
-/* The primary response and the destructive one are kept at opposite ends. */
 .pp-request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .pp-request-actions .pp-request-primary { margin-inline-end: auto; }
 .pp-request-actions .pp-danger { margin-inline-start: 2rem; }
@@ -915,7 +876,7 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
 .pp-footer p { margin: 0; }
 .pp-footer-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
 
-/* 14. Responsive tweaks -------------------------------------------------- */
+/* 14. responsive tweaksss */
 @media (max-width: 991.98px) {
   .pp-navbar .navbar-collapse { padding-block: 0.75rem; }
   .pp-navbar .nav-link { padding: 0.5rem 0.75rem; }
@@ -932,20 +893,8 @@ main.pp-auth-main { display: flex; align-items: center; padding-block: clamp(1.5
   .pp-detail-list dd { margin-bottom: 0.75rem; }
   .pp-request-actions { flex-direction: column; align-items: stretch; }
   .pp-request-actions .pp-danger { margin-inline-start: 0; }
-  /* On a phone the "mark as read" control would squeeze the message into a
-     narrow column, so the notification stacks: text first, action underneath,
-     sized to its label. */
+
   .pp-notification { flex-wrap: wrap; }
   .pp-notification-action { flex: 1 0 100%; margin-inline-start: 1.35rem; }
-  /* The reference is the least useful column on a phone; dropping it keeps the
-     date, counterparty, amount and note readable without sideways scrolling. */
   .pp-ref-col { display: none; }
 }
-
-/* 15. Colour scheme --------------------------------------------------------
-   The application ships a single, light theme: `color-scheme: light` on :root
-   (section 1) keeps native controls - select menus, scrollbars, pickers - light
-   even when the operating system prefers dark, and the matching meta tag in
-   base.html tells the browser the same for its own chrome.  If a dark theme is
-   ever added, every colour already lives in a custom property, so it can be
-   introduced here without touching a single template. */
