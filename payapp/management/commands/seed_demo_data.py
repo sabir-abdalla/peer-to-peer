@@ -1,30 +1,3 @@
-"""
-Populate the database with a realistic demonstration dataset.
-
-The dataset exists so that the service can be reviewed - and marked - without
-first having to invent several users and payments by hand.  It is deliberately
-created through the same business-logic services the web application uses
-(:mod:`payapp.services`), so every balance, ledger row and notification is
-produced exactly as it would be by a real user.
-
-Usage::
-
-    python manage.py seed_demo_data
-    python manage.py seed_demo_data --reset    # remove the demo users first
-
-The command is idempotent: if the demo accounts already exist it does nothing.
-All passwords are ``PeerToPeer123``; the accounts are:
-
-=====================  ========  ==================================
-Email                  Currency  Role in the demonstration
-=====================  ========  ==================================
-alice@example.com      GBP       sends, receives, has a pending request
-bob@example.com        USD       receives across a currency boundary
-carol@example.com      EUR       sends and requests in euros
-dave@example.com       GBP       pays a request made by Alice
-=====================  ========  ==================================
-"""
-
 from __future__ import annotations
 
 from decimal import Decimal
@@ -49,7 +22,6 @@ DEMO_USERS = (
 
 
 class Command(BaseCommand):
-    """Create the demonstration users, payments and payment requests."""
 
     help = "Create a demonstration dataset (users, payments, requests, notifications)."
 
@@ -62,15 +34,6 @@ class Command(BaseCommand):
         )
 
     def _remove_demo_data(self, user_model) -> None:
-        """
-        Delete the demo users and everything that refers to them.
-
-        ``Transaction.sender`` and ``Transaction.recipient`` use ``PROTECT`` so
-        that the ledger cannot be destroyed by accident, which means the demo
-        rows have to be removed explicitly and in dependency order: payment
-        requests, then transactions, then the users (whose accounts and
-        notifications cascade).
-        """
         emails = [user[3] for user in DEMO_USERS]
         with transaction.atomic():
             users = user_model.objects.filter(email__in=emails)
@@ -87,7 +50,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options) -> None:
-        """Seed the dataset, printing a short summary of what was created."""
         User = get_user_model()
 
         if options["reset"]:
@@ -110,7 +72,7 @@ class Command(BaseCommand):
                 last_name=last_name,
                 email=email,
             )
-            # Read by the post_save signal, which opens the account.
+
             user.initial_currency = currency
             user.set_password(DEMO_PASSWORD)
             user.save()
@@ -124,14 +86,11 @@ class Command(BaseCommand):
         )
 
         with transaction.atomic():
-            # A small history that exercises same-currency and cross-currency
-            # payments in both directions.
             execute_payment(alice, bob, Decimal("120.00"), "Concert tickets")
             execute_payment(bob, carol, Decimal("50.00"), "Dinner on Saturday")
             execute_payment(carol, alice, Decimal("75.00"), "Museum tickets")
             execute_payment(alice, carol, Decimal("30.00"), "Book I borrowed")
 
-            # One request waiting for Alice, one waiting for Bob.
             pending_for_alice = PaymentRequest.objects.create(
                 requester=bob,
                 target=alice,
@@ -147,7 +106,6 @@ class Command(BaseCommand):
                 note="Train fare",
             )
 
-            # One request that Alice declines, and one that Dave settles.
             declined = PaymentRequest.objects.create(
                 requester=dave,
                 target=alice,
@@ -166,8 +124,7 @@ class Command(BaseCommand):
             respond_to_request(declined, alice, "reject")
             respond_to_request(settled, dave, "pay")
 
-            # Leave one notification read so the notifications page shows both
-            # the unread and the earlier groups.
+
             first_notification = Notification.objects.filter(user=alice).first()
             if first_notification is not None:
                 first_notification.is_read = True
