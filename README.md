@@ -101,4 +101,3 @@ python manage.py check
 `render.yaml`, `build.sh` and `start.sh` deploy the app to Render in one click
 (gunicorn + WhiteNoise, HTTPS, migrated database, demo data seeded). Railway,
 Fly.io and PythonAnywhere are covered in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**;
-the conversion resource is documented in **[docs/REST_API.md](docs/REST_API.md)**.
