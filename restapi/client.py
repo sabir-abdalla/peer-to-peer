@@ -1,19 +1,3 @@
-"""
-Client used by the business logic layer to call the conversion REST service.
-
-The specification requires the business logic to reach the currency service
-"in the standard way, i.e., through HTTP", so :func:`convert_currency` performs
-a real HTTP ``GET`` against
-``{CONVERSION_SERVICE_URL}/conversion/{source}/{target}/{amount}/``.
-
-Production systems must not lose the ability to take payments because a
-peripheral service is down.  Therefore, if the request fails (connection
-refused, timeout, non-200 response, malformed body) the client logs a warning
-and answers from :mod:`restapi.rates`, which is the same hard-coded table the
-service itself uses.  A short circuit breaker stops every registration from
-paying the timeout while the service is known to be down.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -29,32 +13,23 @@ from . import rates
 
 logger = logging.getLogger("restapi.client")
 
-#: While the service is down, skip HTTP calls for this many seconds.
+
 CIRCUIT_BREAKER_SECONDS = 30.0
 
-#: Monotonic timestamp until which the service is considered unavailable.
+
 _service_down_until: float = 0.0
 
 
 def service_base_url() -> str:
-    """Return the configured base URL without a trailing slash (may be empty)."""
     return (getattr(settings, "CONVERSION_SERVICE_URL", "") or "").rstrip("/")
 
 
 def reset_circuit_breaker() -> None:
-    """Forget that the service was unreachable (used by tests)."""
     global _service_down_until
     _service_down_until = 0.0
 
 
 def _http_get(path: str) -> dict | None:
-    """
-    Perform a GET against the conversion service.
-
-    Returns the decoded JSON body, or ``None`` when the service cannot be used
-    (no base URL configured, circuit breaker open, transport or HTTP error, or
-    a body that is not a JSON object).
-    """
     global _service_down_until
 
     base = service_base_url()
@@ -70,9 +45,6 @@ def _http_get(path: str) -> dict | None:
             url,
             timeout=(min(1.0, timeout), timeout),
             headers={"Accept": "application/json"},
-            # The development certificate is self-signed, so verification is
-            # configurable (CONVERSION_SERVICE_VERIFY).  A deployment turns it
-            # on and supplies a trusted CA bundle.
             verify=getattr(settings, "CONVERSION_SERVICE_VERIFY", False),
         )
     except requests.RequestException as exc:
@@ -98,13 +70,11 @@ def _http_get(path: str) -> dict | None:
         logger.warning("Conversion service returned an unexpected body for %s.", url)
         return None
 
-    # A successful call proves the service is healthy again.
     _service_down_until = 0.0
     return payload
 
 
 def _decimal_from(payload: dict, key: str) -> Decimal | None:
-    """Read a decimal value from a JSON payload, or ``None`` if absent/invalid."""
     raw = payload.get(key)
     if raw is None:
         return None
@@ -115,11 +85,6 @@ def _decimal_from(payload: dict, key: str) -> Decimal | None:
 
 
 def get_rate(source: str, target: str) -> Decimal:
-    """
-    Return the exchange rate from ``source`` to ``target``.
-
-    The REST service is preferred; the local rate table is used as a fallback.
-    """
     source = rates.normalize_currency(source)
     target = rates.normalize_currency(target)
     if source == target:
@@ -135,11 +100,6 @@ def get_rate(source: str, target: str) -> Decimal:
 
 
 def convert_currency(amount, source: str, target: str) -> Decimal:
-    """
-    Convert ``amount`` from ``source`` to ``target``, rounded to the penny.
-
-    Uses the HTTP service when it is available and the local table otherwise.
-    """
     parsed = parse_amount(amount)
     source = rates.normalize_currency(source)
     target = rates.normalize_currency(target)
