@@ -1,15 +1,3 @@
-"""
-Business-logic views for the payment service.
-
-The views are deliberately thin: they validate a form, call the corresponding
-function in :mod:`payapp.services` (which owns atomicity, locking and currency
-conversion), and then redirect or render.  Keeping the money movement out of
-the views means every path that changes a balance gets the same protection.
-
-Context variables are part of the interface contract with the templates and
-are listed in ``docs/CONTRACT.md``; the template names below are fixed too.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -38,13 +26,11 @@ from .services import (
     respond_to_request,
 )
 
-#: Number of rows shown on the dashboard.
+
 _DASHBOARD_ROWS = 5
 
-#: Number of notifications listed on the notifications page.
 _NOTIFICATION_ROWS = 50
 
-#: Shown when the database is too busy to start a transaction.
 BUSY_MESSAGE = (
     "The payment service is busy right now and the payment was not made. "
     "Please try again."
@@ -54,14 +40,6 @@ logger = logging.getLogger(__name__)
 
 
 def _account_for(user: User) -> Account:
-    """
-    Return ``user``'s account.
-
-    The ``post_save`` signal in :mod:`register.signals` guarantees that every
-    user owns an account.  The fallback keeps a half-migrated database from
-    turning every page into a 500: an account is created with the model
-    defaults (GBP, zero balance) instead.
-    """
     account = getattr(user, "account", None)
     if account is None:
         account, _created = Account.objects.get_or_create(user=user)
@@ -70,14 +48,6 @@ def _account_for(user: User) -> Account:
 
 @login_required
 def dashboard(request: HttpRequest) -> HttpResponse:
-    """
-    Show the signed-in user's balance, recent activity and totals.
-
-    ``sent_total`` and ``received_total`` are sums of the user's own side of
-    each ledger row and are therefore already expressed in the user's
-    currency: the sender side records the debit in the sender's currency, the
-    recipient side records the credit in the recipient's currency.
-    """
     user = request.user
     account = _account_for(user)
 
@@ -124,15 +94,6 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def make_payment(request: HttpRequest) -> HttpResponse:
-    """
-    Send money to another registered user.
-
-    GET renders the form (with an optional ``?amount=`` pre-fill used by the
-    "pay this request" button).  A valid POST calls
-    :func:`~payapp.services.execute_payment`; a :class:`PaymentError` is shown
-    as a flash message and the form is re-rendered with the submitted values
-    intact, so the user does not have to retype anything.
-    """
     user = request.user
     account = _account_for(user)
 
@@ -149,10 +110,6 @@ def make_payment(request: HttpRequest) -> HttpResponse:
             except PaymentError as exc:
                 messages.error(request, str(exc))
             except OperationalError:
-                # The database refused to start the transaction because another
-                # writer held the lock for longer than the busy timeout.  The
-                # atomic block rolled back, so nothing was charged; tell the
-                # user plainly instead of showing a 500 page.
                 logger.exception("Payment could not start: database busy")
                 messages.error(request, BUSY_MESSAGE)
             else:
@@ -175,13 +132,6 @@ def make_payment(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def request_payment(request: HttpRequest) -> HttpResponse:
-    """
-    Ask another registered user for money.
-
-    A successful POST creates the :class:`~payapp.models.PaymentRequest` and
-    immediately notifies the target, whose dashboard badge and notifications
-    page link straight to the request detail page.
-    """
     user = request.user
     account = _account_for(user)
 
@@ -224,13 +174,6 @@ def request_payment(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def transactions(request: HttpRequest) -> HttpResponse:
-    """
-    Show the user's complete history: payments sent and received and payment
-    requests made and received.
-
-    Every queryset is filtered on the signed-in user, so one user can never
-    see another user's ledger rows even if they guess a URL.
-    """
     user = request.user
     account = _account_for(user)
 
@@ -285,15 +228,6 @@ def notifications(request: HttpRequest) -> HttpResponse:
 @login_required
 @require_POST
 def notification_read(request: HttpRequest, pk: int) -> HttpResponse:
-    """
-    Mark one of the signed-in user's notifications as read.
-
-    POST-only: changing state on a GET would allow a link or image to mark
-    messages as read behind the user's back.  The ``user=request.user``
-    filter makes another user's notification indistinguishable from a
-    nonexistent one, so ownership violations produce a 404 rather than a 403
-    that would confirm the row exists.
-    """
     notification = get_object_or_404(Notification, pk=pk, user=request.user)
     if not notification.is_read:
         notification.is_read = True
@@ -303,15 +237,6 @@ def notification_read(request: HttpRequest, pk: int) -> HttpResponse:
 
 @login_required
 def request_respond(request: HttpRequest, pk: int) -> HttpResponse:
-    """
-    Show a payment request, then pay or reject it.
-
-    The lookup is restricted to requests whose ``target`` is the signed-in
-    user, so a request addressed to somebody else returns 404.  POST accepts
-    ``action`` set to ``pay`` or ``reject``; the work is done by
-    :func:`~payapp.services.respond_to_request`, and its
-    :class:`~payapp.services.PaymentError` is shown as a flash message.
-    """
     user = request.user
     payment_request = get_object_or_404(
         PaymentRequest.objects.select_related(
@@ -357,13 +282,6 @@ def request_respond(request: HttpRequest, pk: int) -> HttpResponse:
 
 @admin_required
 def admin_dashboard(request: HttpRequest) -> HttpResponse:
-    """
-    Administrator overview: money held per currency and platform activity.
-
-    ``totals`` is a mapping of currency code to the sum of every account
-    balance in that currency.  All three supported currencies are present,
-    even when nobody holds one, so the template can render a stable table.
-    """
     accounts = Account.objects.select_related("user").order_by("user__username")
 
     totals: dict[str, Decimal] = {
@@ -395,12 +313,6 @@ def admin_dashboard(request: HttpRequest) -> HttpResponse:
 
 @admin_required
 def admin_users(request: HttpRequest) -> HttpResponse:
-    """
-    List every account, optionally filtered by ``?q=``.
-
-    The search spans username, email, first name and last name so an
-    administrator can find a user from whichever detail they have to hand.
-    """
     query = (request.GET.get("q") or "").strip()
     accounts = Account.objects.select_related("user").order_by("user__username")
     if query:
@@ -419,7 +331,6 @@ def admin_users(request: HttpRequest) -> HttpResponse:
 
 @admin_required
 def admin_transactions(request: HttpRequest) -> HttpResponse:
-    """Show every transaction and every payment request on the platform."""
     all_transactions = (
         Transaction.objects.select_related("sender", "recipient")
         .order_by("-created_at", "-id")
@@ -439,13 +350,6 @@ def admin_transactions(request: HttpRequest) -> HttpResponse:
 
 @admin_required
 def admin_register(request: HttpRequest) -> HttpResponse:
-    """
-    Register another administrator.
-
-    Uses :class:`register.forms.AdminRegistrationForm`, the only form whose
-    ``save()`` creates staff/superuser accounts; ordinary users cannot reach
-    this page (403) and therefore cannot promote themselves.
-    """
     if request.method == "POST":
         form = AdminRegistrationForm(request.POST)
         if form.is_valid():
