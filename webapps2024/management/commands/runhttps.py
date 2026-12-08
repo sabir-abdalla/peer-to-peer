@@ -1,40 +1,3 @@
-"""
-``python manage.py runhttps`` — serve the application over TLS, locally.
-
-The specification requires every interaction with users and administrators to
-use HTTPS.  Django's development server speaks plain HTTP, and installing a
-third-party server (gunicorn, uWSGI, nginx, ...) is unnecessary here, so this
-command reuses Django's own development-server machinery and adds TLS:
-
-* :meth:`django.core.servers.basehttp.WSGIServer.get_request` is overridden to
-  complete an ``ssl.SSLContext.wrap_socket(..., server_side=True)`` handshake
-  for every accepted connection before any HTTP bytes are read;
-* :func:`django.core.servers.basehttp.run` then serves the WSGI application on
-  that server class, with threading enabled.
-
-Usage::
-
-    python manage.py runhttps
-    python manage.py runhttps 127.0.0.1:8443
-    python manage.py runhttps 0.0.0.0:443 --certfile certs/dev-cert.pem \\
-        --keyfile certs/dev-key.pem
-
-The certificate and key default to ``certs/dev-cert.pem`` and
-``certs/dev-key.pem``.  Generate them once with
-``python scripts/make_dev_certificate.py``; this command deliberately does not
-create a certificate on the fly, because a server that quietly generates its own
-keys is a bad habit and hides which key is actually in use.
-
-HTTPS posture
--------------
-``settings.py`` enables the HTTPS-only settings (SSL redirect, secure session
-and CSRF cookies, HSTS) when ``runhttps`` appears in ``sys.argv``.  This command
-also exports ``WEBAPPS_HTTPS=1`` for any child process and applies the same
-settings in-process, so the posture is correct even when the command is started
-programmatically via :func:`django.core.management.call_command`, where neither
-earlier signal fires.
-"""
-
 from __future__ import annotations
 
 import os
@@ -49,30 +12,22 @@ from django.core.management.base import BaseCommand, CommandError
 from django.core.servers.basehttp import WSGIServer, run
 from django.core.wsgi import get_wsgi_application
 
-#: Address used when the operator does not pass ``ADDR:PORT``.
+#: address used when the operator does not pass ``ADDR:PORT``.
 DEFAULT_ADDRESS = "127.0.0.1"
 DEFAULT_PORT = 8443
 
-#: Certificate and key, relative to the project root (``BASE_DIR``).
+#: certificate and key, relative to the project root (``BASE_DIR``).
 DEFAULT_CERTFILE = "certs/dev-cert.pem"
 DEFAULT_KEYFILE = "certs/dev-key.pem"
 
-#: Seconds a client gets to complete the TLS handshake before being dropped.
+#: seconds a client gets to complete the TLS handshake before being dropped.
 HANDSHAKE_TIMEOUT = 10.0
 
-#: How long HSTS is advertised for, matching ``settings.py``.
+#: how long HSTS is advertised for, matching ``settings.py``.
 HSTS_SECONDS = 60 * 60 * 24 * 30
 
 
 def build_ssl_context(certfile: Path, keyfile: Path) -> ssl.SSLContext:
-    """
-    Return a server-side TLS context loaded with ``certfile`` and ``keyfile``.
-
-    Raises:
-        CommandError: if the certificate, the key or the passphrase cannot be
-            loaded (for example because the certificate has expired or the key
-            does not belong to it).
-    """
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     try:
@@ -87,23 +42,12 @@ def build_ssl_context(certfile: Path, keyfile: Path) -> ssl.SSLContext:
 
 
 class TLSWSGIServer(WSGIServer):
-    """
-    Django's development WSGI server with TLS on every accepted connection.
 
-    ``django.core.servers.basehttp.run`` builds the server class itself and
-    cannot pass an SSL context to the constructor, so the context is supplied by
-    a concrete subclass (see :func:`tls_server_class`).
-    """
-
-    #: The TLS context used for new connections; set by the concrete subclass.
     ssl_context: ssl.SSLContext
 
     def server_bind(self) -> None:
         """Bind the listening socket and tell WSGI that requests are secure."""
         super().server_bind()
-        # wsgiref derives ``wsgi.url_scheme`` from the ``HTTPS`` environ key.
-        # Without it Django would see plain HTTP and SECURE_SSL_REDIRECT would
-        # bounce every request to itself, producing an endless redirect loop.
         self.base_environ["HTTPS"] = "1"
         self.base_environ["wsgi.url_scheme"] = "https"
 
@@ -114,10 +58,6 @@ class TLSWSGIServer(WSGIServer):
         try:
             tls_socket = self.ssl_context.wrap_socket(raw_socket, server_side=True)
         except ssl.SSLError:
-            # A plain-HTTP client (or a client that rejects the self-signed
-            # certificate) cannot be served; close the socket and let the
-            # caller drop the request.  socketserver treats OSError from
-            # get_request() as an aborted connection, so nothing is logged.
             raw_socket.close()
             raise
         tls_socket.settimeout(None)
@@ -130,15 +70,7 @@ def tls_server_class(ssl_context: ssl.SSLContext) -> type[WSGIServer]:
 
 
 def parse_address(spec: str) -> tuple[str, int, bool]:
-    """
-    Split an ``ADDR:PORT`` argument into address, port and an IPv6 flag.
 
-    Accepts ``127.0.0.1:8443``, ``localhost:8443`` and the bracketed IPv6 form
-    ``[::1]:8443``.
-
-    Raises:
-        CommandError: if the argument is not a valid address and port.
-    """
     if spec.startswith("["):
         host, _, remainder = spec.partition("]")
         host = host[1:]
@@ -168,12 +100,10 @@ def parse_address(spec: str) -> tuple[str, int, bool]:
 
 
 def https_settings_already_enabled() -> bool:
-    """Return whether the HTTPS-only posture is currently active."""
     return bool(getattr(settings, "SECURE_SSL_REDIRECT", False))
 
 
 def force_https_settings() -> None:
-    """Apply the HTTPS-only posture defined by ``settings.py``."""
     settings.SECURE_SSL_REDIRECT = True
     settings.SESSION_COOKIE_SECURE = True
     settings.CSRF_COOKIE_SECURE = True
@@ -183,27 +113,22 @@ def force_https_settings() -> None:
 
 
 def project_path(value: str) -> Path:
-    """Resolve ``value`` against the project root unless it is absolute."""
     path = Path(value)
     return path if path.is_absolute() else Path(settings.BASE_DIR) / path
 
 
 class Command(BaseCommand):
-    """Serve the WSGI application over TLS with Django's development server."""
 
     help = (
-        "Serve the application over HTTPS using Django's development server "
         f"(default {DEFAULT_ADDRESS}:{DEFAULT_PORT})."
     )
 
     def add_arguments(self, parser: ArgumentParser) -> None:
-        """Register the ``ADDR:PORT`` argument and the TLS file options."""
         parser.add_argument(
             "address",
             nargs="?",
             default=f"{DEFAULT_ADDRESS}:{DEFAULT_PORT}",
             help=(
-                "Address and port to listen on, for example 127.0.0.1:8443 "
                 f"(default {DEFAULT_ADDRESS}:{DEFAULT_PORT})."
             ),
         )
@@ -219,7 +144,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args: str, **options: Any) -> None:
-        """Validate the TLS files, then serve until interrupted."""
         os.environ["WEBAPPS_HTTPS"] = "1"
 
         if not https_settings_already_enabled():
@@ -233,19 +157,13 @@ class Command(BaseCommand):
         address, port, ipv6 = parse_address(options["address"])
         ssl_context = build_ssl_context(certfile, keyfile)
 
-        # The business logic calls the conversion REST service "in the standard
-        # way, i.e., through HTTP".  When the application is served from this TLS
-        # port, the client must call this same server, otherwise it would look
-        # for the plain-HTTP development server on port 8000 and fall back to the
-        # local rate table.  An explicit CONVERSION_SERVICE_URL always wins.
         if not os.environ.get("CONVERSION_SERVICE_URL"):
             settings.CONVERSION_SERVICE_URL = (
                 f"https://127.0.0.1:{port}{settings.CONTEXT_PATH}"
             )
-            settings.CONVERSION_SERVICE_VERIFY = False  # self-signed development certificate
+            settings.CONVERSION_SERVICE_VERIFY = False 
 
-        # Serve static files too, exactly as ``runserver`` does, so the HTTPS
-        # demo page keeps its styling without a separate static server.
+
         application = StaticFilesHandler(get_wsgi_application())
 
         display_host = "127.0.0.1" if address in {"0.0.0.0", "::"} else address
@@ -282,7 +200,6 @@ class Command(BaseCommand):
             ) from exc
 
     def _require_file(self, path: Path, description: str) -> None:
-        """Raise a helpful :class:`CommandError` if ``path`` does not exist."""
         if not path.is_file():
             raise CommandError(
                 f"The TLS {description} was not found: {path}\n"
