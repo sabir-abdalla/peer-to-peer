@@ -1,17 +1,4 @@
-﻿# Render blueprint for the Peer-to-Peer payment service.
-#
-# Deploy: push this repository to GitHub, then in Render choose
-#   New -> Blueprint -> connect the repository.
-# Render reads this file, creates the web service and builds it.
-#
-# Free plan notes:
-#   * the instance sleeps after 15 minutes of inactivity (first request is slow);
-#   * the filesystem is ephemeral, so the SQLite database is recreated on every
-#     deploy/restart and the demo dataset is seeded again by start.sh.
-# Attach a persistent disk (Starter plan) to keep user registrations:
-#   uncomment the ``disk:`` block and the DJANGO_DB_PATH variable below.
-
-services:
+﻿services:
   - type: web
     name: peer-to-peer
     runtime: python
@@ -24,22 +11,9 @@ services:
         value: "3.11.9"
       - key: DJANGO_DEBUG
         value: "0"
-      # Enables the HTTPS-only posture: SSL redirect, secure cookies, HSTS.
-      # Render terminates TLS and forwards X-Forwarded-Proto, which settings.py
-      # already understands.
       - key: WEBAPPS_HTTPS
         value: "1"
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      # Render injects RENDER_EXTERNAL_HOSTNAME / RENDER_EXTERNAL_URL; settings.py
-      # adds them to ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS and the conversion
-      # service address automatically, so nothing else has to be configured.
       - key: CONVERSION_SERVICE_TIMEOUT
         value: "5"
-    # disk:
-    #   name: peer-to-peer-data
-    #   mountPath: /var/data
-    #   sizeGB: 1
-    # then also add:
-    #   - key: DJANGO_DB_PATH
-    #     value: /var/data/webapps.db
