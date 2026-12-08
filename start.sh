@@ -1,20 +1,4 @@
 #!/usr/bin/env bash
-#
-# Start command for a hosting platform.
-#
-# 1. Bring the database schema up to date.
-# 2. Create the demonstration dataset on first boot (idempotent: it does
-#    nothing when the accounts already exist), so a fresh deployment has
-#    something to look at instead of an empty screen.
-# 3. Apply the administrator configuration supplied by the platform:
-#      ADMIN_PASSWORD            replaces the seeded admin1/admin1 password
-#      SECOND_ADMIN_USERNAME     creates a permanent administrator
-#      SECOND_ADMIN_EMAIL
-#      SECOND_ADMIN_PASSWORD
-#      DISABLE_DEFAULT_ADMIN=1   disables admin1 once another admin exists
-#    A fresh local `python manage.py migrate` still creates admin1/admin1,
-#    exactly as the brief requires; these variables only exist on the host.
-# 4. Hand over to gunicorn.
 set -euo pipefail
 
 echo "==> Applying database migrations"
