@@ -1,12 +1,3 @@
-"""
-Data access layer for payments, payment requests and notifications.
-
-The ledger is append-only: a :class:`Transaction` is written once, when money
-actually moves, and is never edited or deleted.  A :class:`PaymentRequest` is a
-separate object because it records an *intention* that may be accepted or
-rejected; accepting one creates the transaction and links the two together.
-"""
-
 from __future__ import annotations
 
 import uuid
@@ -20,20 +11,10 @@ from register.models import Currency
 
 
 def _reference() -> str:
-    """Return a short, unique, human friendly transaction reference."""
     return uuid.uuid4().hex[:10].upper()
 
 
 class Transaction(models.Model):
-    """
-    A completed transfer between two accounts.
-
-    Money leaves ``sender`` in the sender's currency and arrives at
-    ``recipient`` in the recipient's currency, so both the debited amount and
-    the credited amount (together with the exchange rate used) are stored.  The
-    pair of columns keeps the ledger self-explanatory years later, when the
-    static exchange rates may have changed.
-    """
 
     reference = models.CharField(
         max_length=12,
@@ -115,13 +96,6 @@ class Transaction(models.Model):
 
 
 class PaymentRequest(models.Model):
-    """
-    A request for money from one registered user to another.
-
-    The request captures the amount in the *requester's* currency.  When the
-    target pays, the payment service converts the amount into the target's
-    currency exactly like a normal payment.
-    """
 
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
@@ -197,12 +171,10 @@ class PaymentRequest(models.Model):
 
     @property
     def is_pending(self) -> bool:
-        """True while the request can still be paid or rejected."""
         return self.status == self.Status.PENDING
 
 
 class Notification(models.Model):
-    """A short, per-user message about something that happened to them."""
 
     class Level(models.TextChoices):
         INFO = "info", "Information"
