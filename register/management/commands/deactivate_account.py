@@ -1,17 +1,3 @@
-"""
-Deployment helper: disable an account (used to retire ``admin1``).
-
-Deleting the seeded administrator outright would also delete its ledger rows,
-because ``Transaction.sender`` and ``Transaction.recipient`` use ``PROTECT``;
-disabling it keeps the payment history intact while making the account
-impossible to sign in to.  The command refuses to disable the last active
-administrator, so a deployment cannot lock itself out.
-
-Usage::
-
-    python manage.py deactivate_account admin1
-"""
-
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
@@ -21,12 +7,10 @@ from register.models import User
 
 
 class Command(BaseCommand):
-    """Set ``is_active=False`` on an account, with a last-admin safeguard."""
 
     help = "Disable an account so it can no longer sign in."
 
     def add_arguments(self, parser) -> None:
-        """Accept the username and an optional label used in the output."""
         parser.add_argument("username", help="Account to disable.")
         parser.add_argument(
             "--reason",
@@ -35,7 +19,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options) -> None:
-        """Disable the account, refusing to remove the last administrator."""
         username = options["username"]
         try:
             user = User.objects.get(username=username)
