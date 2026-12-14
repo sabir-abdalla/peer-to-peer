@@ -1,33 +1,4 @@
 #!/usr/bin/env python
-"""
-Generate a self-signed certificate for the local HTTPS development server.
-
-``python manage.py runhttps`` needs a certificate chain and a private key in
-``certs/``.  This script creates them with the ``openssl`` command-line tool and
-deliberately has no third-party Python dependency (no ``cryptography``, no
-``trustme``), so it runs on a bare interpreter.
-
-Usage::
-
-    python scripts/make_dev_certificate.py
-    python scripts/make_dev_certificate.py --force
-    python scripts/make_dev_certificate.py --days 30
-
-The certificate is written to ``certs/dev-cert.pem`` and the private key to
-``certs/dev-key.pem`` (both are ignored by git).  Generation is idempotent: an
-existing pair is left untouched unless ``--force`` is given.
-
-``openssl`` is looked up on ``PATH`` first and then in the usual Windows
-install locations (Git for Windows ships one).  If it cannot be found, the
-script prints precise installation instructions, including the ``mkcert``
-alternative, and exits with a non-zero status rather than leaving a broken
-certificate behind.
-
-The generated certificate is self-signed: browsers and HTTP clients will warn
-until it is explicitly trusted (``requests`` users can pass ``verify=False``
-for local testing).  It must never be used outside development.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -103,7 +74,6 @@ def find_openssl() -> str | None:
 def build_command(
     executable: str, certfile: Path, keyfile: Path, days: int
 ) -> list[str]:
-    """Return the ``openssl`` command line that creates the certificate pair."""
     return [
         executable,
         "req",
@@ -125,13 +95,6 @@ def build_command(
 
 
 def generate(certfile: Path, keyfile: Path, days: int) -> int:
-    """
-    Create ``certfile`` and ``keyfile`` with ``openssl``.
-
-    Returns:
-        The process exit status: ``0`` on success, ``1`` on any failure (the
-        caller prints the diagnosis).
-    """
     executable = find_openssl()
     if executable is None:
         print(MISSING_OPENSSL_HELP, file=sys.stderr)
@@ -206,7 +169,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the certificate generator and return a process exit status."""
     args = parse_args(argv)
     certfile: Path = args.certfile
     keyfile: Path = args.keyfile
