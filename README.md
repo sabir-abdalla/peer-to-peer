@@ -1,6 +1,6 @@
 # Peer-to-Peer
 
-A multi-user payment service built with Django, a small, self-contained
+A multi-user payment service built with Django, a small self-contained
 PayPal: accounts in **GBP, USD or EUR**, instant transfers between registered
 users, payment requests, notifications and an administrator console, with a REST
 currency-conversion service behind the exchange rates.
