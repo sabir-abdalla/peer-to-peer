@@ -1,6 +1,6 @@
 # Peer-to-Peer
 
-A multi-user payment service built with Django — a small, self-contained
+A multi-user payment service built with Django, a small, self-contained
 PayPal: accounts in **GBP, USD or EUR**, instant transfers between registered
 users, payment requests, notifications and an administrator console, with a REST
 currency-conversion service behind the exchange rates.
@@ -23,18 +23,18 @@ All money is pretend — no bank account, card or payment network is connected.
 
 ## What it does
 
-- **Accounts** — register with a name, unique e-mail and a currency; the opening
+- **Accounts**: register with a name, unique e-mail and a currency; the opening
   balance arrives converted at the fixed rates (GBP 1,000 · USD 1,270 · EUR 1,170).
-- **Instant payments** — pay any registered e-mail address. The sender is debited
+- **Instant payments**: pay any registered e-mail address. The sender is debited
   and the recipient credited in their own currency, atomically, with the rate
   stored on the ledger row.
-- **Payment requests** — ask someone for money; they can pay it or decline, and
+- **Payment requests**: ask someone for money; they can pay it or decline, and
   both parties are notified.
-- **History and notifications** — payments sent, received, requested and answered,
+- **History and notifications**: payments sent, received, requested and answered,
   with balances, notes, references and per-user notifications.
-- **Administration** — every account (searchable), every transaction and every
+- **Administration**: every account (searchable), every transaction and every
   request, plus creating new administrators.
-- **Currency conversion REST service** — `GET /webapps2026/conversion/GBP/USD/100/`
+- **Currency conversion REST service**: `GET /webapps2026/conversion/GBP/USD/100/`
   returns the rate and converted amount; the business logic calls it over HTTP.
 
 <p align="center">
@@ -100,4 +100,4 @@ python manage.py check
 
 `render.yaml`, `build.sh` and `start.sh` deploy the app to Render in one click
 (gunicorn + WhiteNoise, HTTPS, migrated database, demo data seeded). Railway,
-Fly.io and PythonAnywhere are covered in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**;
+Fly.io and PythonAnywhere;
