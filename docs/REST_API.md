@@ -3,7 +3,7 @@
 The payment service ships a small, read-only REST service that converts money
 between the three supported currencies.  The business logic layer calls it over
 HTTP (`restapi/client.py`), as the coursework specification requires, and it can
-also be used directly with `curl` or a browser.
+also be used directly with `curl` or a browser
 
 Everything is mounted below the project's context path, `/webapps2026`.
 
