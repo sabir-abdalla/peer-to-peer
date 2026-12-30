@@ -44,7 +44,7 @@ All money is pretend — no bank account, card or payment network is connected.
 
 <p align="center">
   <img src="docs/screenshots/06-payment-request.png" width="49%" alt="Payment request">
-  <img src="docs/screenshots/07-admin-overview.png" width="49%" alt="Administrator overview">
+  <img src="docs/screenshots/07-admin-overviewpng" width="49%" alt="Administrator overview">
 </p>
 
 ## Quick start
